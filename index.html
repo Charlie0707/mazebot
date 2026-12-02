@@ -451,7 +451,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <!-- ================= HOME (real robot, HomeTest.ino) ================= -->
     <section class="tab" id="t-home" role="tabpanel" aria-labelledby="tb-home" hidden>
       <div class="card">
-        <div class="lbl"><span>Bluetooth · app v2</span><b id="h-state">not connected</b></div>
+        <div class="lbl"><span>Bluetooth · app v3</span><b id="h-state">not connected</b></div>
         <div class="link">
           <button class="btn org" id="h-connect">CONNECT</button>
         </div>
@@ -1014,9 +1014,10 @@ const WALL_CM = 13, FRONT_OPEN_CM = 16;     // same thresholds as the sketch
 const HM10_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb";   // full UUIDs: some BLE browsers reject the short 0xffe0 form
 const HM10_CHAR    = "0000ffe1-0000-1000-8000-00805f9b34fb";
 let wq = Promise.resolve(), wqLen = 0;
-function bleSend(text) {
+function bleSend(text, isRepeat = false) {
   if (!LIVE.char) return false;
-  if (wqLen > 3) return false;               // link is busy: drop drive repeats rather than queue them up
+  // a drive repeat is only sent when the link is idle, so repeats never pile up behind a stop
+  if (isRepeat ? wqLen > 0 : wqLen > 6) return false;
   const data = new TextEncoder().encode(text);
   wqLen++;
   wq = wq.then(() => LIVE.char.writeValueWithoutResponse ? LIVE.char.writeValueWithoutResponse(data) : LIVE.char.writeValue(data))
@@ -1122,7 +1123,7 @@ function startHold(key, btn) {
   LIVE.hold = key; btn.classList.add("held");
   $("#h-drv").textContent = { w: "forward", s: "backward", a: "spin left", d: "spin right" }[key];
   bleSend(key);
-  LIVE.holdTimer = setInterval(() => bleSend(key), 150);
+  LIVE.holdTimer = setInterval(() => bleSend(key, true), 150);
 }
 function stopHold(sendStop = true) {
   if (LIVE.holdTimer) clearInterval(LIVE.holdTimer);
@@ -1130,13 +1131,24 @@ function stopHold(sendStop = true) {
   LIVE.holdTimer = null; LIVE.hold = null;
   $$("#h-pad .held").forEach(b => b.classList.remove("held"));
   $("#h-drv").textContent = "stopped";
-  if (sendStop && was) bleSend("x");
+  if (sendStop && was) {
+    bleSend("x");
+    setTimeout(() => { if (!LIVE.hold) bleSend("x"); }, 120);   // second stop in case the first is lost
+  }
 }
 $$("#h-pad [data-key]").forEach(b => {
   b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} startHold(b.dataset.key, b); });
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => b.addEventListener(ev, () => { if (LIVE.hold === b.dataset.key) stopHold(); }));
+  ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"].forEach(ev => b.addEventListener(ev, () => { if (LIVE.hold === b.dataset.key) stopHold(); }));
   b.addEventListener("contextmenu", e => e.preventDefault());
 });
+// iPhone sometimes loses the button's "finger up": any finger lift anywhere, or leaving the app, stops driving
+["pointerup", "pointercancel", "touchend", "touchcancel"].forEach(ev => window.addEventListener(ev, e => {
+  if (!LIVE.hold) return;
+  if (e.touches && e.touches.length) return;   // another finger is still down
+  stopHold();
+}, true));
+window.addEventListener("blur", () => stopHold());
+window.addEventListener("pagehide", () => stopHold());
 $("#h-padstop").onclick = () => { stopHold(false); bleSend("x"); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopHold(); });
 const hs = $("#h-speed");
