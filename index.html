@@ -324,7 +324,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     border-width: 1px 0 0; padding: 6px max(16px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
   .rail .logo, .rail .railgear { display: none; }
   .tabbtn { flex: 1; }
-  .tab, #t-home, #t-drive, #t-pid, #t-map, #t-bot, #t-log, #t-serial { grid-template-columns: minmax(0, 1fr); }
+  .tab, #t-home, #t-drive, #t-pid, #t-map, #t-bot, #t-practice, #t-log, #t-serial { grid-template-columns: minmax(0, 1fr); }
   .sm { height: calc(100vh - 150px); height: calc(100dvh - 150px); min-height: 380px; }
   .sm-tabs { display: none; }
   .tabbtn { font-size: 8.5px; letter-spacing: 0; }
@@ -350,6 +350,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <button class="tabbtn" role="tab" data-tab="pid" aria-selected="false" id="tb-pid"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="7" cy="18" r="2" fill="var(--panel)"/></svg>PID</button>
     <button class="tabbtn" role="tab" data-tab="map" aria-selected="false" id="tb-map"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h6M15 3v6M9 9v6h6M21 15h-6M9 21v-3"/></svg>MAZE</button>
     <button class="tabbtn" role="tab" data-tab="bot" aria-selected="false" id="tb-bot"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>3D BOT</button>
+    <button class="tabbtn" role="tab" data-tab="practice" aria-selected="false" id="tb-practice"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2"/><path d="M19 4v5h-5M5 20v-5h5"/></svg>PRACTICE</button>
     <button class="tabbtn" role="tab" data-tab="log" aria-selected="false" id="tb-log"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>LOG</button>
     <button class="tabbtn" role="tab" data-tab="serial" aria-selected="false" id="tb-serial"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M8 14.5h8"/></svg>SERIAL</button>
     <svg class="railgear" viewBox="-50 -50 100 100" aria-hidden="true"><path class="spin rev gear-big" fill="var(--orange)" fill-rule="evenodd"></path></svg>
@@ -492,7 +493,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <!-- ================= HOME (real robot, HomeTest.ino) ================= -->
     <section class="tab" id="t-home" role="tabpanel" aria-labelledby="tb-home" hidden>
       <div class="card">
-        <div class="lbl"><span>Bluetooth · app v8</span><b id="h-state">not connected</b></div>
+        <div class="lbl"><span>Bluetooth · app v9</span><b id="h-state">not connected</b></div>
         <div class="link">
           <button class="btn org" id="h-connect">CONNECT</button>
         </div>
@@ -549,6 +550,29 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
           <button class="btn" id="h-tune">TUNE TURNS</button></div>
         <div class="lbl"><span>Results</span><b id="h-nres">0</b></div>
         <div class="results" id="h-results"><div class="note" style="padding-left:10px">Results from each test show up here.</div></div>
+      </div>
+    </section>
+
+    <!-- ================= PRACTICE (no colours: loops the maze until stopped) ================= -->
+    <section class="tab" id="t-practice" role="tabpanel" aria-labelledby="tb-practice" hidden>
+      <div class="card">
+        <div class="lbl"><span>Practice maze · ignores colour</span><b id="p-state">not connected</b></div>
+        <div class="linkstate">The robot follows the left wall round and round with the same PID and turns, and never looks at red or green. Put it in any maze, tap START, tap STOP when you are done. Needs <b>MazeRobotApp2.0.ino</b> on the robot.</div>
+        <div class="link">
+          <button class="btn go" id="p-start">START PRACTICE</button>
+          <button class="btn stop" id="p-stop">STOP</button>
+        </div>
+        <div class="stats">
+          <div class="readout"><span class="k">STATUS</span><span class="v" id="p-run">idle</span></div>
+          <div class="readout"><span class="k">JUNCTIONS</span><span class="v" id="p-n">0</span></div>
+          <div class="readout"><span class="k">LAST TURN</span><span class="v" id="p-last">--</span></div>
+          <div class="readout"><span class="k">LEFT / FRONT / RIGHT</span><span class="v" id="p-sens" style="font-size:12px">--</span></div>
+        </div>
+        <div class="lbl"><span>Robot START button</span><b id="p-btnstate">maze run</b></div>
+        <div class="link">
+          <button class="btn" id="p-btn-prac">BUTTON = PRACTICE</button>
+          <button class="btn" id="p-btn-maze">BUTTON = MAZE RUN</button>
+        </div>
       </div>
     </section>
 
@@ -1171,6 +1195,7 @@ $("#h-connect").onclick = bleConnect;
 // every line the robot prints comes here
 function onRobotLine(ln) {
   const p = ln.split(/\s+/);
+  practiceLine(ln, p);
   if (p[0] === "S" && p.length >= 7) {           // S left front right heading battery colour
     LIVE.l = +p[1]; LIVE.f = +p[2]; LIVE.r = +p[3]; LIVE.head = +p[4]; LIVE.batt = +p[5]; LIVE.col = p[6]; LIVE.last = performance.now();
     // drift check: while nothing has been sent for 2 s the robot is sitting still,
@@ -1399,16 +1424,47 @@ function renderHomeChart() {
 }
 showLink();
 
+/* ================= practice tab (no colours, loops the maze) ================= */
+const PR = { running: false, n: 0, last: "--" };
+function showPractice() {
+  const on = !!LIVE.char;
+  $("#p-state").textContent = on ? "LIVE" : "not connected";
+  $("#p-run").textContent = PR.running ? "RUNNING" : "idle";
+  $("#p-n").textContent = PR.n;
+  $("#p-last").textContent = PR.last;
+  if (LIVE.l != null) $("#p-sens").textContent = [LIVE.l, LIVE.f, LIVE.r].map(v => v >= 999 ? "far" : (+v).toFixed(0)).join(" / ");
+}
+function practiceLine(ln, p) {                     // watches the robot's lines for the practice run
+  if (/^PRACTICE GO/.test(ln)) { PR.running = true; PR.n = 0; PR.last = "--"; }
+  else if (/^Stopped/.test(ln) || /^GO!/.test(ln)) PR.running = false;
+  else if (p[0] === "Junction" && p.length >= 3 && PR.running) {
+    PR.n++; PR.last = { L: "left", R: "right", S: "straight", B: "U-turn" }[p[2]] || p[2];
+  }
+  const bm = ln.match(/^start button = (PRACTICE|MAZE RUN)/);   // the robot confirms y1 / y0
+  if (bm) $("#p-btnstate").textContent = bm[1].toLowerCase();
+  if (activeTab === "practice") showPractice();
+}
+$("#p-start").onclick = () => {
+  if (!bleSend("y\n")) { toast("Connect on the HOME tab first"); return; }
+  tx("y"); toast("Practice started");
+};
+$("#p-stop").onclick = () => {
+  stopHold(false); bleSend("x"); setTimeout(() => bleSend("x"), 120); tx("x"); PR.running = false; showPractice();
+};
+$("#p-btn-prac").onclick = () => { if (bleSend("y1\n")) tx("y1"); else toast("Connect first"); };
+$("#p-btn-maze").onclick = () => { if (bleSend("y0\n")) tx("y0"); else toast("Connect first"); };
+
 /* ================= tabs ================= */
 var activeTab = "drive";   // var: showLink() reads it before this line runs
 function showTab(t) {
-  if (!["home", "drive", "pid", "map", "bot", "log", "serial"].includes(t)) t = "drive";
+  if (!["home", "drive", "pid", "map", "bot", "practice", "log", "serial"].includes(t)) t = "drive";
   activeTab = t;
   $$(".tabbtn").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   $$(".tab").forEach(s => s.hidden = s.id !== "t-" + t);
   try { if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t); } catch (e) {}
   if (t === "bot") { init3D(); size3D(); }
   if (t === "pid") renderStep();
+  if (t === "practice") showPractice();
   if (t === "log") renderLog();
   if (t === "serial") smRender();
   try { localStorage.setItem("mazebot-tab", t); } catch (e) {}
