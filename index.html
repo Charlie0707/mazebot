@@ -455,7 +455,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <!-- ================= HOME (real robot, HomeTest.ino) ================= -->
     <section class="tab" id="t-home" role="tabpanel" aria-labelledby="tb-home" hidden>
       <div class="card">
-        <div class="lbl"><span>Bluetooth · app v4</span><b id="h-state">not connected</b></div>
+        <div class="lbl"><span>Bluetooth · app v5</span><b id="h-state">not connected</b></div>
         <div class="link">
           <button class="btn org" id="h-connect">CONNECT</button>
         </div>
@@ -1107,7 +1107,8 @@ function onRobotLine(ln) {
   }
   if (p[0] === "TURN" && p.length >= 4) {        // TURN wanted turned ms
     const want = +p[1], got = +p[2], off = got - want;
-    addResult(LIVE.lastTurn || (want + "°"), `${got.toFixed(1)}° in ${(+p[3] / 1000).toFixed(2)} s`, off, Math.abs(off) <= 3 ? "good" : Math.abs(off) <= 8 ? "ok" : "bad", (off >= 0 ? "+" : "") + off.toFixed(1) + "°");
+    const extra = p.length >= 7 ? ` · wheels ${p[5]}/${p[6]}` + (+p[4] ? ` · ⚠ ${p[4]} I2C glitch` : "") : "";
+    addResult(LIVE.lastTurn || (want + "°"), `${got.toFixed(1)}° in ${(+p[3] / 1000).toFixed(2)} s${extra}`, off, Math.abs(off) <= 3 ? "good" : Math.abs(off) <= 8 ? "ok" : "bad", (off >= 0 ? "+" : "") + off.toFixed(1) + "°");
     LIVE.testing = null; rx(ln); return;
   }
   if (p[0] === "RESULT" && p.length >= 7) {      // RESULT WALL|GYRO seconds avgError leftPulses rightPulses why
@@ -1118,6 +1119,7 @@ function onRobotLine(ln) {
       avg <= lim[0] ? "good" : avg <= lim[1] ? "ok" : "bad", "avg " + avg.toFixed(2) + unit);
     LIVE.testing = null; rx(ln); return;
   }
+  if (/^I2C glitch/.test(ln)) { toast("⚠ " + ln + " (motor noise)"); rx(ln); return; }
   if (/^gyro scale=/.test(ln)) {                  // robot confirms the calibration number
     LIVE.scale = parseFloat(ln.split("=")[1]);
     $("#h-calinfo").innerHTML = "scale <b>" + LIVE.scale.toFixed(3) + "</b>";
