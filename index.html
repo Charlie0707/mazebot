@@ -451,7 +451,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <!-- ================= HOME (real robot, HomeTest.ino) ================= -->
     <section class="tab" id="t-home" role="tabpanel" aria-labelledby="tb-home" hidden>
       <div class="card">
-        <div class="lbl"><span>Bluetooth · HomeTest.ino</span><b id="h-state">not connected</b></div>
+        <div class="lbl"><span>Bluetooth · app v2</span><b id="h-state">not connected</b></div>
         <div class="link">
           <button class="btn org" id="h-connect">CONNECT</button>
         </div>
@@ -1011,6 +1011,8 @@ $("#cmdform").addEventListener("submit", e => { e.preventDefault(); const i = $(
 const LIVE = { dev: null, char: null, buf: "", last: 0, l: null, f: null, r: null, head: null, zero: 0, batt: null, col: null,
   testing: null, pts: [], lastTurn: null, results: [], hold: null, holdTimer: null };
 const WALL_CM = 13, FRONT_OPEN_CM = 16;     // same thresholds as the sketch
+const HM10_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb";   // full UUIDs: some BLE browsers reject the short 0xffe0 form
+const HM10_CHAR    = "0000ffe1-0000-1000-8000-00805f9b34fb";
 let wq = Promise.resolve(), wqLen = 0;
 function bleSend(text) {
   if (!LIVE.char) return false;
@@ -1029,12 +1031,16 @@ async function bleConnect() {
   }
   try {
     $("#h-state").textContent = "pick the robot…";
-    LIVE.dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [0xffe0] });
+    // list only HM-10 style modules: they advertise service FFE0 and/or one of these names
+    LIVE.dev = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [HM10_SERVICE] }, { namePrefix: "HM" }, { namePrefix: "DSD" }, { namePrefix: "BT" },
+                { namePrefix: "MLT" }, { namePrefix: "JDY" }, { namePrefix: "CC41" }],
+      optionalServices: [HM10_SERVICE] });
     LIVE.dev.addEventListener("gattserverdisconnected", bleLost);
     $("#h-state").textContent = "connecting…";
     const server = await LIVE.dev.gatt.connect();
-    const service = await server.getPrimaryService(0xffe0);
-    const ch = await service.getCharacteristic(0xffe1);
+    const service = await server.getPrimaryService(HM10_SERVICE);
+    const ch = await service.getCharacteristic(HM10_CHAR);
     ch.addEventListener("characteristicvaluechanged", e => {
       LIVE.buf += new TextDecoder().decode(e.target.value);
       let i;
@@ -1051,7 +1057,10 @@ async function bleConnect() {
     bleSend("m" + $("#h-speed").value + "\n");
   } catch (e) {
     $("#h-state").textContent = "not connected";
-    if (e.name !== "NotFoundError") { sys("connect failed: " + e.message); toast("Connect failed"); }
+    const why = (e.name || "Error") + ": " + (e.message || e);
+    $("#h-help").innerHTML = "<b>Connect failed.</b> " + why.replace(/[<>&]/g, "") + "<br>Check: robot ON, HM-10 light blinking, LightBlue closed, iPhone Settings → Bluefy → Bluetooth ON.";
+    sys("connect failed: " + why);
+    if (e.name !== "NotFoundError") toast("Connect failed");
   }
 }
 function bleLost() {
