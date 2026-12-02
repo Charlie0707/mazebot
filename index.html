@@ -264,8 +264,13 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .res .grade { font-weight: 700; }
 .grade.good { color: var(--green); } .grade.ok { color: var(--yellow); } .grade.bad { color: var(--red); }
 .offline { opacity: .45; pointer-events: none; }
-.calrow { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; align-items: center; }
-.calrow .btn { padding: 6px 10px; font-size: 10px; }
+.calrow { display: grid; grid-template-columns: auto auto auto 1fr; gap: 5px; align-items: center; }
+.calrow .btn { padding: 6px 8px; font-size: 10px; letter-spacing: .06em; }
+.calrow .calinfo { grid-column: 1 / -1; text-align: left; padding-left: 4px; }
+.calinfo .drift { display: inline; margin-left: 10px; }
+.tunerow { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding-left: 10px; }
+.tunerow .btn { padding: 6px 10px; font-size: 10px; }
+.calinfo .drift.bad { color: var(--yellow); }
 .calrow .btn.armed { background: var(--yellow); border-color: var(--yellow); color: #1a1400; }
 .calinfo { font-family: var(--f-mono); font-size: 10px; color: var(--dim); text-align: right; line-height: 1.3; }
 .chip.live { border-color: var(--green); color: var(--green); }
@@ -455,7 +460,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <!-- ================= HOME (real robot, HomeTest.ino) ================= -->
     <section class="tab" id="t-home" role="tabpanel" aria-labelledby="tb-home" hidden>
       <div class="card">
-        <div class="lbl"><span>Bluetooth · app v5</span><b id="h-state">not connected</b></div>
+        <div class="lbl"><span>Bluetooth · app v6</span><b id="h-state">not connected</b></div>
         <div class="link">
           <button class="btn org" id="h-connect">CONNECT</button>
         </div>
@@ -486,7 +491,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
         <div class="compass"><canvas id="cv-compass"></canvas></div>
         <div class="calrow">
           <button class="btn ghost" id="h-zero">ZERO</button>
-          <button class="btn" id="h-cal">CAL GYRO</button>
+          <button class="btn" id="h-recal">RECAL</button>
+          <button class="btn" id="h-cal">CAL 90°</button>
           <span class="calinfo" id="h-calinfo">scale --</span>
         </div>
         <div class="floor"><div class="swatch" id="h-swatch"></div><div><div style="color:var(--dim);font-size:9px;letter-spacing:.12em">FLOOR · TCS34725</div><div id="h-floor">--</div></div>
@@ -505,6 +511,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
         </div>
         <div class="lbl"><span id="h-chartlbl">Straight test · error</span><b id="h-chartnow">--</b></div>
         <div class="cv" style="min-height:90px"><canvas id="cv-home"></canvas></div>
+        <div class="tunerow"><span class="calinfo" id="h-early" style="text-align:left">turn early --</span>
+          <button class="btn" id="h-tune">TUNE TURNS</button></div>
         <div class="lbl"><span>Results</span><b id="h-nres">0</b></div>
         <div class="results" id="h-results"><div class="note" style="padding-left:10px">Results from each test show up here.</div></div>
       </div>
@@ -1017,13 +1025,15 @@ $("#cmdform").addEventListener("submit", e => { e.preventDefault(); const i = $(
 /* ================= real robot over Bluetooth (HM-10, HomeTest.ino) ================= */
 // The HM-10 is a BLE serial bridge: service FFE0, characteristic FFE1 carries the text both ways.
 const LIVE = { dev: null, char: null, buf: "", last: 0, l: null, f: null, r: null, head: null, zero: 0, batt: null, col: null,
-  testing: null, pts: [], lastTurn: null, results: [], hold: null, holdTimer: null };
+  testing: null, pts: [], lastTurn: null, results: [], hold: null, holdTimer: null,
+  sentAt: 0, hist: [], early: null, turnOffs: [] };
 const WALL_CM = 13, FRONT_OPEN_CM = 16;     // same thresholds as the sketch
 const HM10_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb";   // full UUIDs: some BLE browsers reject the short 0xffe0 form
 const HM10_CHAR    = "0000ffe1-0000-1000-8000-00805f9b34fb";
 let wq = Promise.resolve(), wqLen = 0;
 function bleSend(text, isRepeat = false) {
   if (!LIVE.char) return false;
+  LIVE.sentAt = performance.now();
   // a drive repeat is only sent when the link is idle, so repeats never pile up behind a stop
   if (isRepeat ? wqLen > 0 : wqLen > 6) return false;
   const data = new TextEncoder().encode(text);
@@ -1068,6 +1078,7 @@ async function bleConnect() {
     toast("Connected"); showLink();
     bleSend("m" + $("#h-speed").value + "\n");
     bleSend("g0\n");                             // asks the robot for its gyro scale (0 = don't change it)
+    bleSend("e0\n");                             // and its TURN_EARLY
   } catch (e) {
     $("#h-state").textContent = "not connected";
     const why = (e.name || "Error") + ": " + (e.message || e);
@@ -1100,6 +1111,13 @@ function onRobotLine(ln) {
   const p = ln.split(/\s+/);
   if (p[0] === "S" && p.length >= 7) {           // S left front right heading battery colour
     LIVE.l = +p[1]; LIVE.f = +p[2]; LIVE.r = +p[3]; LIVE.head = +p[4]; LIVE.batt = +p[5]; LIVE.col = p[6]; LIVE.last = performance.now();
+    // drift check: while nothing has been sent for 2 s the robot is sitting still,
+    // so any change in heading is the gyro creeping
+    const now = performance.now();
+    if (!LIVE.hold && !LIVE.testing && now - LIVE.sentAt > 2000) {
+      LIVE.hist.push([now, LIVE.head]);
+      while (LIVE.hist.length && now - LIVE.hist[0][0] > 20000) LIVE.hist.shift();
+    } else LIVE.hist = [];
     return;
   }
   if (p[0] === "E" && p.length >= 2) {           // one point of a straight test
@@ -1107,6 +1125,7 @@ function onRobotLine(ln) {
   }
   if (p[0] === "TURN" && p.length >= 4) {        // TURN wanted turned ms
     const want = +p[1], got = +p[2], off = got - want;
+    LIVE.turnOffs.push(off); if (LIVE.turnOffs.length > 5) LIVE.turnOffs.shift();
     const extra = p.length >= 7 ? ` · wheels ${p[5]}/${p[6]}` + (+p[4] ? ` · ⚠ ${p[4]} I2C glitch` : "") : "";
     addResult(LIVE.lastTurn || (want + "°"), `${got.toFixed(1)}° in ${(+p[3] / 1000).toFixed(2)} s${extra}`, off, Math.abs(off) <= 3 ? "good" : Math.abs(off) <= 8 ? "ok" : "bad", (off >= 0 ? "+" : "") + off.toFixed(1) + "°");
     LIVE.testing = null; rx(ln); return;
@@ -1121,10 +1140,14 @@ function onRobotLine(ln) {
   }
   if (/^I2C glitch/.test(ln)) { toast("⚠ " + ln + " (motor noise)"); rx(ln); return; }
   if (/^gyro scale=/.test(ln)) {                  // robot confirms the calibration number
-    LIVE.scale = parseFloat(ln.split("=")[1]);
-    $("#h-calinfo").innerHTML = "scale <b>" + LIVE.scale.toFixed(3) + "</b>";
+    LIVE.scale = parseFloat(ln.split("=")[1]); rx(ln); return;
+  }
+  if (/^turn early=/.test(ln)) {                  // robot confirms TURN_EARLY
+    LIVE.early = parseFloat(ln.split("=")[1]);
+    $("#h-early").innerHTML = "turn early <b>" + LIVE.early.toFixed(1) + "°</b>";
     rx(ln); return;
   }
+  if (ln === "gyro zeroed") { LIVE.hist = []; toast("Gyro recalibrated"); rx(ln); return; }
   if (/^TEST [12]/.test(ln)) { LIVE.pts = []; LIVE.testing = ln.startsWith("TEST 1") ? "wall" : "gyro"; }
   rx(ln);                                         // anything else goes to the LOG console
 }
@@ -1190,6 +1213,35 @@ $$("#h-tests [data-test]").forEach(b => b.onclick = () => {
 $("#h-stop").onclick = () => { stopHold(false); bleSend("x"); tx("x"); };
 $("#h-zero").onclick = () => { if (LIVE.head != null) { LIVE.zero = LIVE.head; toast("Heading set to 0°"); } };
 
+// RECAL: robot re-measures the gyro's resting error (z). Robot must sit still.
+$("#h-recal").onclick = () => {
+  if (!bleSend("z")) { toast("Connect first"); return; }
+  tx("z"); LIVE.hist = []; toast("Keep the robot still…");
+};
+// TUNE TURNS: average how far the last turns over/undershot and move TURN_EARLY by that much
+$("#h-tune").onclick = () => {
+  if (!LIVE.char) { toast("Connect first"); return; }
+  if (LIVE.early == null) { toast("Robot didn't report TURN_EARLY: re-upload HomeTest"); return; }
+  const offs = LIVE.turnOffs;
+  if (offs.length < 2) { toast("Do 2 or more 90° turns first"); return; }
+  const avg = offs.reduce((a, b) => a + b, 0) / offs.length;
+  const next = Math.round(clamp(LIVE.early + avg, 0, 40) * 2) / 2;
+  bleSend("e" + next + "\n"); tx("e" + next);
+  addResult("TUNE", `${offs.length} turns were ${avg >= 0 ? "+" : ""}${avg.toFixed(1)}° off · early ${LIVE.early.toFixed(1)} → ${next.toFixed(1)}`, 0, "ok", "sent");
+  LIVE.turnOffs = [];
+};
+function renderCalInfo() {
+  if (LIVE.cal != null) return;                  // CAL instructions are showing
+  let drift = "";
+  const h = LIVE.hist;
+  if (h.length > 2 && h[h.length - 1][0] - h[0][0] > 5000) {
+    const perMin = (h[h.length - 1][1] - h[0][1]) / ((h[h.length - 1][0] - h[0][0]) / 60000);
+    const bad = Math.abs(perMin) > 3;
+    drift = `<span class="drift${bad ? " bad" : ""}">drift ${perMin >= 0 ? "+" : ""}${perMin.toFixed(1)}°/min${bad ? " → RECAL" : ""}</span>`;
+  } else if (LIVE.char) drift = `<span class="drift">drift: hold still…</span>`;
+  $("#h-calinfo").innerHTML = (LIVE.scale != null ? "scale <b>" + LIVE.scale.toFixed(2) + "</b>" : "scale --") + drift;
+}
+
 // Gyro calibration: tap CAL, turn the robot BY HAND exactly 90°, tap DONE.
 // new scale = old scale x 90 / what the gyro said
 LIVE.scale = null; LIVE.cal = null;
@@ -1203,10 +1255,10 @@ $("#h-cal").onclick = () => {
     return;
   }
   const said = Math.abs(LIVE.head - LIVE.cal);
-  LIVE.cal = null; btn.textContent = "CAL GYRO"; btn.classList.remove("armed");
-  if (said < 15) { info.textContent = "barely moved: try again"; return; }
+  LIVE.cal = null; btn.textContent = "CAL 90°"; btn.classList.remove("armed");
+  if (said < 15) { toast("Barely moved: try CAL again"); return; }
   const cur = LIVE.scale || 1, next = +(cur * 90 / said).toFixed(3);
-  if (next < 0.25 || next > 4.5) { info.textContent = `odd result (${said.toFixed(0)}°): try again`; return; }
+  if (next < 0.25 || next > 4.5) { toast(`Odd result (${said.toFixed(0)}°): try CAL again`); return; }
   bleSend("g" + next + "\n"); tx("g" + next);
   addResult("GYRO CAL", `gyro said ${said.toFixed(1)}° for a real 90°`, 0, Math.abs(next - cur) < 0.05 ? "good" : "ok", "scale " + next.toFixed(2));
 };
@@ -1228,6 +1280,7 @@ function renderHome() {
   $("#h-test").textContent = LIVE.testing ? "running " + LIVE.testing + "…" : "ready";
   renderCompass(rel);
   renderHomeChart();
+  renderCalInfo();
 }
 function renderCompass(rel) {
   const c = $("#cv-compass"); const { x, w, h } = fit(c); if (w < 20 || h < 20) return;
