@@ -492,7 +492,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <!-- ================= HOME (real robot, HomeTest.ino) ================= -->
     <section class="tab" id="t-home" role="tabpanel" aria-labelledby="tb-home" hidden>
       <div class="card">
-        <div class="lbl"><span>Bluetooth · app v7</span><b id="h-state">not connected</b></div>
+        <div class="lbl"><span>Bluetooth · app v8</span><b id="h-state">not connected</b></div>
         <div class="link">
           <button class="btn org" id="h-connect">CONNECT</button>
         </div>
@@ -511,7 +511,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
         </div>
         <div class="speedrow"><span>SPEED</span><input type="range" id="h-speed" min="80" max="255" step="5" value="150" aria-label="Hand-drive speed"><b id="h-speedv">150</b></div>
         <div class="speedrow astop"><button class="btn tog on" id="h-astop" aria-pressed="true">AUTO STOP</button><input type="range" id="h-astopcm" min="2" max="15" step="0.5" value="5" aria-label="Auto stop distance" style="--c:var(--green)"><b id="h-astopv">5 cm</b></div>
-        <div class="speedrow"><span>STRAIGHT FIX</span><input type="range" id="h-fix" min="0" max="10" step="0.5" value="2" aria-label="Straight-fix strength" style="--c:var(--blue)"><b id="h-fixv">2</b></div>
+        <div class="speedrow"><span>GYRO STRAIGHT</span><input type="range" id="h-fix" min="0" max="10" step="0.5" value="4" aria-label="Straight-fix strength" style="--c:var(--blue)"><b id="h-fixv">2</b></div>
       </div>
 
       <div class="card">
@@ -1264,9 +1264,10 @@ window.addEventListener("pagehide", () => stopHold());
 $("#h-padstop").onclick = () => { stopHold(false); bleSend("x"); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopHold(); });
 // drive settings: remembered on this phone and sent to the robot whenever it connects
-const HS = { speed: 150, astop: true, astopcm: 5, fix: 2 };
-try { Object.assign(HS, JSON.parse(localStorage.getItem("mazebot-home") || "{}")); } catch (e) {}
-function saveHS() { try { localStorage.setItem("mazebot-home", JSON.stringify(HS)); } catch (e) {} }
+// (key v2: straight fix is now the gyro, so the old encoder value isn't reused)
+const HS = { speed: 150, astop: true, astopcm: 5, fix: 4 };
+try { Object.assign(HS, JSON.parse(localStorage.getItem("mazebot-home2") || "{}")); } catch (e) {}
+function saveHS() { try { localStorage.setItem("mazebot-home2", JSON.stringify(HS)); } catch (e) {} }
 const hs = $("#h-speed"), ha = $("#h-astopcm"), hf = $("#h-fix");
 hs.value = HS.speed; ha.value = HS.astopcm; hf.value = HS.fix;
 const fill = el => el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min) * 100) + "%");
