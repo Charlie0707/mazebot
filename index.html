@@ -240,7 +240,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .link .btn { flex: 1; }
 .linkstate { font-family: var(--f-mono); font-size: 10.5px; color: var(--dim); line-height: 1.4; padding-left: 4px; min-height: 30px; }
 .linkstate b { color: var(--fg); }
-.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: auto 0; touch-action: none; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: auto 0; touch-action: none; -webkit-touch-callout: none; }
 .pad .btn { aspect-ratio: 1.25; padding: 0; font-size: 11px; flex-direction: column; gap: 2px; touch-action: none; }
 .pad .btn svg { width: 22px; height: 22px; }
 .pad .btn.held { background: rgba(255,122,26,.18); border-color: var(--orange); color: var(--orange); box-shadow: 0 0 14px rgba(255,122,26,.35); }
@@ -264,6 +264,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .res .grade { font-weight: 700; }
 .grade.good { color: var(--green); } .grade.ok { color: var(--yellow); } .grade.bad { color: var(--red); }
 .offline { opacity: .45; pointer-events: none; }
+.calrow { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; align-items: center; }
+.calrow .btn { padding: 6px 10px; font-size: 10px; }
+.calrow .btn.armed { background: var(--yellow); border-color: var(--yellow); color: #1a1400; }
+.calinfo { font-family: var(--f-mono); font-size: 10px; color: var(--dim); text-align: right; line-height: 1.3; }
 .chip.live { border-color: var(--green); color: var(--green); }
 .pad .btn { min-height: 34px; }
 @media (min-aspect-ratio: 1/1) and (min-width: 621px) {   /* phone sideways: fit the pad in the card */
@@ -451,7 +455,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <!-- ================= HOME (real robot, HomeTest.ino) ================= -->
     <section class="tab" id="t-home" role="tabpanel" aria-labelledby="tb-home" hidden>
       <div class="card">
-        <div class="lbl"><span>Bluetooth · app v3</span><b id="h-state">not connected</b></div>
+        <div class="lbl"><span>Bluetooth · app v4</span><b id="h-state">not connected</b></div>
         <div class="link">
           <button class="btn org" id="h-connect">CONNECT</button>
         </div>
@@ -480,9 +484,13 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
         </div>
         <div class="lbl"><span>Heading · GY-521</span><b id="h-head">--</b></div>
         <div class="compass"><canvas id="cv-compass"></canvas></div>
+        <div class="calrow">
+          <button class="btn ghost" id="h-zero">ZERO</button>
+          <button class="btn" id="h-cal">CAL GYRO</button>
+          <span class="calinfo" id="h-calinfo">scale --</span>
+        </div>
         <div class="floor"><div class="swatch" id="h-swatch"></div><div><div style="color:var(--dim);font-size:9px;letter-spacing:.12em">FLOOR · TCS34725</div><div id="h-floor">--</div></div>
-          <button class="btn ghost" id="h-zero" style="margin-left:auto;padding:6px 10px;font-size:10px">ZERO HEADING</button>
-          <div style="text-align:right"><div style="color:var(--dim);font-size:9px;letter-spacing:.12em">BATTERY</div><div id="h-batt">--</div></div></div>
+          <div style="margin-left:auto;text-align:right"><div style="color:var(--dim);font-size:9px;letter-spacing:.12em">BATTERY</div><div id="h-batt">--</div></div></div>
       </div>
 
       <div class="card">
@@ -1020,8 +1028,11 @@ function bleSend(text, isRepeat = false) {
   if (isRepeat ? wqLen > 0 : wqLen > 6) return false;
   const data = new TextEncoder().encode(text);
   wqLen++;
-  wq = wq.then(() => LIVE.char.writeValueWithoutResponse ? LIVE.char.writeValueWithoutResponse(data) : LIVE.char.writeValue(data))
-    .catch(e => sys("send failed: " + e.message)).finally(() => wqLen--);
+  // each write gets 600 ms; a write that hangs must not block every send after it (like the stop)
+  const write = () => Promise.race([
+    LIVE.char.writeValueWithoutResponse ? LIVE.char.writeValueWithoutResponse(data) : LIVE.char.writeValue(data),
+    new Promise((_, no) => setTimeout(() => no(new Error("write timed out")), 600))]);
+  wq = wq.then(write).catch(e => sys("send failed: " + (e && e.message))).finally(() => wqLen--);
   return true;
 }
 async function bleConnect() {
@@ -1056,6 +1067,7 @@ async function bleConnect() {
     sys("connected to " + (LIVE.dev.name || "HM-10") + " (live robot)");
     toast("Connected"); showLink();
     bleSend("m" + $("#h-speed").value + "\n");
+    bleSend("g0\n");                             // asks the robot for its gyro scale (0 = don't change it)
   } catch (e) {
     $("#h-state").textContent = "not connected";
     const why = (e.name || "Error") + ": " + (e.message || e);
@@ -1106,6 +1118,11 @@ function onRobotLine(ln) {
       avg <= lim[0] ? "good" : avg <= lim[1] ? "ok" : "bad", "avg " + avg.toFixed(2) + unit);
     LIVE.testing = null; rx(ln); return;
   }
+  if (/^gyro scale=/.test(ln)) {                  // robot confirms the calibration number
+    LIVE.scale = parseFloat(ln.split("=")[1]);
+    $("#h-calinfo").innerHTML = "scale <b>" + LIVE.scale.toFixed(3) + "</b>";
+    rx(ln); return;
+  }
   if (/^TEST [12]/.test(ln)) { LIVE.pts = []; LIVE.testing = ln.startsWith("TEST 1") ? "wall" : "gyro"; }
   rx(ln);                                         // anything else goes to the LOG console
 }
@@ -1137,7 +1154,10 @@ function stopHold(sendStop = true) {
   }
 }
 $$("#h-pad [data-key]").forEach(b => {
-  b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} startHold(b.dataset.key, b); });
+  b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} if (LIVE.hold !== b.dataset.key) startHold(b.dataset.key, b); });
+  // iPhone: touch events are the most reliable way to see a finger go down and up
+  b.addEventListener("touchstart", e => { e.preventDefault(); if (LIVE.hold !== b.dataset.key) startHold(b.dataset.key, b); }, { passive: false });
+  b.addEventListener("touchend", e => { e.preventDefault(); if (LIVE.hold === b.dataset.key) stopHold(); }, { passive: false });
   ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"].forEach(ev => b.addEventListener(ev, () => { if (LIVE.hold === b.dataset.key) stopHold(); }));
   b.addEventListener("contextmenu", e => e.preventDefault());
 });
@@ -1167,6 +1187,27 @@ $$("#h-tests [data-test]").forEach(b => b.onclick = () => {
 });
 $("#h-stop").onclick = () => { stopHold(false); bleSend("x"); tx("x"); };
 $("#h-zero").onclick = () => { if (LIVE.head != null) { LIVE.zero = LIVE.head; toast("Heading set to 0°"); } };
+
+// Gyro calibration: tap CAL, turn the robot BY HAND exactly 90°, tap DONE.
+// new scale = old scale x 90 / what the gyro said
+LIVE.scale = null; LIVE.cal = null;
+$("#h-cal").onclick = () => {
+  const btn = $("#h-cal"), info = $("#h-calinfo");
+  if (!LIVE.char || LIVE.head == null) { toast("Connect first (needs live heading)"); return; }
+  if (LIVE.cal == null) {
+    LIVE.cal = LIVE.head;
+    btn.textContent = "DONE"; btn.classList.add("armed");
+    info.innerHTML = "turn it <b>by hand</b> exactly 90°<br>(square it on a box corner)";
+    return;
+  }
+  const said = Math.abs(LIVE.head - LIVE.cal);
+  LIVE.cal = null; btn.textContent = "CAL GYRO"; btn.classList.remove("armed");
+  if (said < 15) { info.textContent = "barely moved: try again"; return; }
+  const cur = LIVE.scale || 1, next = +(cur * 90 / said).toFixed(3);
+  if (next < 0.25 || next > 4.5) { info.textContent = `odd result (${said.toFixed(0)}°): try again`; return; }
+  bleSend("g" + next + "\n"); tx("g" + next);
+  addResult("GYRO CAL", `gyro said ${said.toFixed(1)}° for a real 90°`, 0, Math.abs(next - cur) < 0.05 ? "good" : "ok", "scale " + next.toFixed(2));
+};
 
 function wallTag(el, cm, lim) { el.textContent = cm == null ? " " : cm > lim ? "OPEN" : "WALL"; el.className = "tag " + (cm == null ? "" : cm > lim ? "open" : "wall"); }
 function fmtCm(cm) { return cm == null ? "--" : cm >= 999 ? "far" : cm.toFixed(1); }
