@@ -217,6 +217,30 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .spec { font-size: 11px; color: var(--dim); line-height: 1.4; min-height: 30px; }
 .spec b { color: var(--fg); }
 
+/* ---------- SERIAL: Arduino IDE 2 Serial Monitor look (its own light colours on purpose) ---------- */
+#t-serial { grid-template-columns: minmax(0, 1fr); }
+.sm { display: flex; flex-direction: column; height: 100%; min-height: 0; background: #fff; color: #4e5b61; border-radius: 8px;
+  overflow: hidden; border: 1px solid #dae3e3; font-family: "Open Sans", system-ui, sans-serif; font-size: 12px; }
+.sm-tabs { display: flex; background: #ecf1f1; border-bottom: 1px solid #dae3e3; }
+.sm-tabs span { padding: 6px 14px; color: #7f8c8d; }
+.sm-tabs span.on { color: #4e5b61; background: #fff; border-top: 2px solid #008184; }
+.sm-tabs i { font-style: normal; margin-left: 6px; color: #95a5a6; }
+.sm-bar { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid #dae3e3; align-items: center; }
+.sm-msg { flex: 1; min-width: 0; display: flex; }
+.sm-msg input { flex: 1; min-width: 0; border: 1px solid #c9d2d2; border-radius: 2px; padding: 6px 8px; font: inherit; font-size: 16px;
+  color: #000; background: #fff; outline: none; }
+.sm-msg input:focus { border-color: #008184; }
+.sm-ic { width: 30px; height: 30px; flex: none; border: 0; border-radius: 2px; background: transparent; color: #4e5b61; display: grid; place-items: center; cursor: pointer; }
+.sm-ic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sm-ic.on { background: #c9d2d2; color: #008184; }
+.sm-sel { display: flex; gap: 6px; padding: 5px 6px; border-bottom: 1px solid #dae3e3; align-items: center; flex-wrap: wrap; }
+.sm-sel label { margin-right: auto; display: flex; gap: 5px; align-items: center; color: #7f8c8d; font-size: 11px; }
+.sm-sel select { font: inherit; font-size: 12px; color: #4e5b61; background: #fff; border: 1px solid #c9d2d2; border-radius: 2px; padding: 3px 4px; }
+.sm-out { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px; font-family: Menlo, Consolas, "Courier New", monospace; font-size: 12px;
+  line-height: 1.45; color: #000; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
+.sm-out .ts { color: #7f8c8d; }
+.sm-out .ph { color: #95a5a6; font-family: "Open Sans", system-ui, sans-serif; padding: 16px 4px; white-space: normal; }
+
 /* ---------- LOG ---------- */
 #t-log { grid-template-columns: 1.35fr 1fr; }
 .console { flex: 1; min-height: 0; overflow-y: auto; background: #07090b; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px;
@@ -247,6 +271,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .pad .blank { visibility: hidden; }
 .speedrow { display: grid; grid-template-columns: auto 1fr 40px; gap: 8px; align-items: center; font-family: var(--f-mono); font-size: 10.5px; color: var(--dim); }
 .speedrow b { color: var(--fg); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.speedrow.astop { grid-template-columns: auto 1fr 52px; }
+.btn.tog { padding: 6px 9px; font-size: 10px; color: var(--dim); }
+.btn.tog.on { color: #04170b; background: var(--green); border-color: var(--green); }
+.speedrow.astop.off input, .speedrow.astop.off b { opacity: .35; }
 .sonar3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .sonar3 .readout .v { font-size: 20px; }
 .sonar3 .readout .tag { display: block; font-size: 9.5px; letter-spacing: .12em; font-weight: 700; }
@@ -296,7 +324,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     border-width: 1px 0 0; padding: 6px max(16px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
   .rail .logo, .rail .railgear { display: none; }
   .tabbtn { flex: 1; }
-  .tab, #t-home, #t-drive, #t-pid, #t-map, #t-bot, #t-log { grid-template-columns: minmax(0, 1fr); }
+  .tab, #t-home, #t-drive, #t-pid, #t-map, #t-bot, #t-log, #t-serial { grid-template-columns: minmax(0, 1fr); }
+  .sm { height: calc(100vh - 150px); height: calc(100dvh - 150px); min-height: 380px; }
+  .sm-tabs { display: none; }
+  .tabbtn { font-size: 8.5px; letter-spacing: 0; }
   .pad { max-width: 330px; width: 100%; margin: 4px auto; }
   .brand { font-size: 12px; }
   .cv { min-height: 220px; flex: none; height: 240px; }
@@ -320,6 +351,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <button class="tabbtn" role="tab" data-tab="map" aria-selected="false" id="tb-map"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h6M15 3v6M9 9v6h6M21 15h-6M9 21v-3"/></svg>MAZE</button>
     <button class="tabbtn" role="tab" data-tab="bot" aria-selected="false" id="tb-bot"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>3D BOT</button>
     <button class="tabbtn" role="tab" data-tab="log" aria-selected="false" id="tb-log"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>LOG</button>
+    <button class="tabbtn" role="tab" data-tab="serial" aria-selected="false" id="tb-serial"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M8 14.5h8"/></svg>SERIAL</button>
     <svg class="railgear" viewBox="-50 -50 100 100" aria-hidden="true"><path class="spin rev gear-big" fill="var(--orange)" fill-rule="evenodd"></path></svg>
   </nav>
 
@@ -460,7 +492,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <!-- ================= HOME (real robot, HomeTest.ino) ================= -->
     <section class="tab" id="t-home" role="tabpanel" aria-labelledby="tb-home" hidden>
       <div class="card">
-        <div class="lbl"><span>Bluetooth · app v6</span><b id="h-state">not connected</b></div>
+        <div class="lbl"><span>Bluetooth · app v7</span><b id="h-state">not connected</b></div>
         <div class="link">
           <button class="btn org" id="h-connect">CONNECT</button>
         </div>
@@ -478,6 +510,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
           <span class="blank"></span>
         </div>
         <div class="speedrow"><span>SPEED</span><input type="range" id="h-speed" min="80" max="255" step="5" value="150" aria-label="Hand-drive speed"><b id="h-speedv">150</b></div>
+        <div class="speedrow astop"><button class="btn tog on" id="h-astop" aria-pressed="true">AUTO STOP</button><input type="range" id="h-astopcm" min="2" max="15" step="0.5" value="5" aria-label="Auto stop distance" style="--c:var(--green)"><b id="h-astopv">5 cm</b></div>
+        <div class="speedrow"><span>STRAIGHT FIX</span><input type="range" id="h-fix" min="0" max="10" step="0.5" value="2" aria-label="Straight-fix strength" style="--c:var(--blue)"><b id="h-fixv">2</b></div>
       </div>
 
       <div class="card">
@@ -540,6 +574,30 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
           <input id="cmdin" placeholder="p22.5" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command">
           <button class="btn org" type="submit">SEND</button>
         </form>
+      </div>
+    </section>
+
+    <!-- ================= SERIAL (looks like the Arduino IDE Serial Monitor) ================= -->
+    <section class="tab" id="t-serial" role="tabpanel" aria-labelledby="tb-serial" hidden>
+      <div class="sm">
+        <div class="sm-tabs"><span>Output</span><span class="on">Serial Monitor <i>×</i></span></div>
+        <div class="sm-bar">
+          <form class="sm-msg" id="sm-form">
+            <input id="sm-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Message"
+              placeholder="Message (Enter to send)">
+          </form>
+          <button class="sm-ic on" id="sm-auto" title="Toggle Autoscroll" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 4v13M6 11l6 6 6-6M5 21h14"/></svg></button>
+          <button class="sm-ic" id="sm-time" title="Toggle Timestamp" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></button>
+          <button class="sm-ic" id="sm-clear" title="Clear Output"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        </div>
+        <div class="sm-sel">
+          <label><input type="checkbox" id="sm-status" checked> status lines (S / E)</label>
+          <select id="sm-end" aria-label="Line ending">
+            <option value="">No Line Ending</option><option value="&#10;" selected>New Line</option>
+            <option value="&#13;">Carriage Return</option><option value="&#13;&#10;">Both NL &amp; CR</option></select>
+          <select aria-label="Baud rate" disabled><option>9600 baud</option></select>
+        </div>
+        <div class="sm-out" id="sm-out" aria-live="off"></div>
       </div>
     </section>
     <div class="rotate-hint">Turn your phone sideways for the full cockpit.</div>
@@ -1068,6 +1126,7 @@ async function bleConnect() {
       let i;
       while ((i = LIVE.buf.indexOf("\n")) >= 0) {
         const ln = LIVE.buf.slice(0, i).replace(/\r$/, ""); LIVE.buf = LIVE.buf.slice(i + 1);
+        smLine(ln);                               // SERIAL tab shows every line, like the IDE would
         if (ln.trim()) onRobotLine(ln.trim());
       }
       if (LIVE.buf.length > 400) LIVE.buf = "";
@@ -1076,7 +1135,9 @@ async function bleConnect() {
     LIVE.char = ch;
     sys("connected to " + (LIVE.dev.name || "HM-10") + " (live robot)");
     toast("Connected"); showLink();
-    bleSend("m" + $("#h-speed").value + "\n");
+    bleSend("m" + HS.speed + "\n");              // this phone's drive settings
+    bleSend(astopCmd() + "\n");
+    bleSend("c" + HS.fix + "\n");
     bleSend("g0\n");                             // asks the robot for its gyro scale (0 = don't change it)
     bleSend("e0\n");                             // and its TURN_EARLY
   } catch (e) {
@@ -1102,6 +1163,7 @@ function showLink() {
   $("#h-pad").classList.toggle("offline", !on);
   $("#h-tests").classList.toggle("offline", !on);
   $("#h-help").classList.toggle("live", on);
+  if (activeTab === "serial") smRender();
   if (on) $("#h-help").innerHTML = "Hold a drive button to move. Let go and the robot stops. It also stops by itself if the signal drops.";
 }
 $("#h-connect").onclick = bleConnect;
@@ -1138,6 +1200,11 @@ function onRobotLine(ln) {
       avg <= lim[0] ? "good" : avg <= lim[1] ? "ok" : "bad", "avg " + avg.toFixed(2) + unit);
     LIVE.testing = null; rx(ln); return;
   }
+  if (/^Auto stop:/.test(ln)) { stopHold(false); toast("🛑 " + ln); rx(ln); return; }
+  let am = ln.match(/^auto stop=(OFF|[\d.]+)/);
+  if (am) { HS.astop = am[1] !== "OFF"; if (HS.astop) { HS.astopcm = +am[1]; ha.value = HS.astopcm; } saveHS(); showDriveSettings(); rx(ln); return; }
+  am = ln.match(/^straight fix=([\d.]+)/);
+  if (am) { HS.fix = +am[1]; hf.value = HS.fix; saveHS(); showDriveSettings(); rx(ln); return; }
   if (/^I2C glitch/.test(ln)) { toast("⚠ " + ln + " (motor noise)"); rx(ln); return; }
   if (/^gyro scale=/.test(ln)) {                  // robot confirms the calibration number
     LIVE.scale = parseFloat(ln.split("=")[1]); rx(ln); return;
@@ -1196,11 +1263,33 @@ window.addEventListener("blur", () => stopHold());
 window.addEventListener("pagehide", () => stopHold());
 $("#h-padstop").onclick = () => { stopHold(false); bleSend("x"); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopHold(); });
-const hs = $("#h-speed");
-function showSpeed() { $("#h-speedv").textContent = hs.value; hs.style.setProperty("--p", ((hs.value - hs.min) / (hs.max - hs.min) * 100) + "%"); }
-hs.addEventListener("input", showSpeed);
-hs.addEventListener("change", () => { if (bleSend("m" + hs.value + "\n")) tx("m" + hs.value); });
-showSpeed();
+// drive settings: remembered on this phone and sent to the robot whenever it connects
+const HS = { speed: 150, astop: true, astopcm: 5, fix: 2 };
+try { Object.assign(HS, JSON.parse(localStorage.getItem("mazebot-home") || "{}")); } catch (e) {}
+function saveHS() { try { localStorage.setItem("mazebot-home", JSON.stringify(HS)); } catch (e) {} }
+const hs = $("#h-speed"), ha = $("#h-astopcm"), hf = $("#h-fix");
+hs.value = HS.speed; ha.value = HS.astopcm; hf.value = HS.fix;
+const fill = el => el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min) * 100) + "%");
+function showDriveSettings() {
+  $("#h-speedv").textContent = hs.value; fill(hs);
+  $("#h-astopv").textContent = HS.astop ? (+ha.value) + " cm" : "off"; fill(ha);
+  $("#h-astop").classList.toggle("on", HS.astop); $("#h-astop").setAttribute("aria-pressed", HS.astop);
+  $("#h-astop").closest(".speedrow").classList.toggle("off", !HS.astop);
+  $("#h-fixv").textContent = +hf.value === 0 ? "off" : hf.value; fill(hf);
+}
+const astopCmd = () => HS.astop ? "f" + HS.astopcm : "f0";
+function sendSetting(cmd) { if (bleSend(cmd + "\n")) tx(cmd); }
+[hs, ha, hf].forEach(el => el.addEventListener("input", () => {
+  HS.speed = +hs.value; HS.astopcm = +ha.value; HS.fix = +hf.value; showDriveSettings();
+}));
+hs.addEventListener("change", () => { saveHS(); sendSetting("m" + HS.speed); });
+ha.addEventListener("change", () => { HS.astop = true; saveHS(); showDriveSettings(); sendSetting(astopCmd()); });
+hf.addEventListener("change", () => { saveHS(); sendSetting("c" + HS.fix); });
+$("#h-astop").onclick = () => {
+  HS.astop = !HS.astop; saveHS(); showDriveSettings(); sendSetting(astopCmd());
+  toast(HS.astop ? `Auto stop ON at ${HS.astopcm} cm` : "Auto stop OFF: careful!");
+};
+showDriveSettings();
 
 const TEST_NAMES = { l: "LEFT 90", t: "RIGHT 90", b: "TURN 180", 1: "wall straight", 2: "gyro straight" };
 $$("#h-tests [data-test]").forEach(b => b.onclick = () => {
@@ -1310,9 +1399,9 @@ function renderHomeChart() {
 showLink();
 
 /* ================= tabs ================= */
-let activeTab = "drive";
+var activeTab = "drive";   // var: showLink() reads it before this line runs
 function showTab(t) {
-  if (!["home", "drive", "pid", "map", "bot", "log"].includes(t)) t = "drive";
+  if (!["home", "drive", "pid", "map", "bot", "log", "serial"].includes(t)) t = "drive";
   activeTab = t;
   $$(".tabbtn").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   $$(".tab").forEach(s => s.hidden = s.id !== "t-" + t);
@@ -1320,10 +1409,48 @@ function showTab(t) {
   if (t === "bot") { init3D(); size3D(); }
   if (t === "pid") renderStep();
   if (t === "log") renderLog();
+  if (t === "serial") smRender();
   try { localStorage.setItem("mazebot-tab", t); } catch (e) {}
 }
 $$(".tabbtn").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
+/* ================= SERIAL monitor ================= */
+const SM = { lines: [], auto: true, time: false, status: true, dirty: false };
+function smStamp() {
+  const d = new Date(), p = (n, w = 2) => String(n).padStart(w, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(), 3)}`;
+}
+function smLine(ln) {
+  SM.lines.push({ t: smStamp(), ln });
+  if (SM.lines.length > 1500) SM.lines.splice(0, 500);
+  if (activeTab === "serial" && !SM.dirty) { SM.dirty = true; requestAnimationFrame(smRender); }
+}
+function smRender() {
+  SM.dirty = false;
+  const out = $("#sm-out");
+  const shown = SM.lines.filter(o => SM.status || !/^[SE] /.test(o.ln)).slice(-600);
+  if (!shown.length) {
+    out.innerHTML = LIVE.char ? '<div class="ph">Connected. Waiting for the robot to print something…</div>'
+      : '<div class="ph">Not connected. Tap CONNECT on the HOME tab, then everything the robot prints shows up here, the same as the Arduino IDE Serial Monitor with a USB cable.</div>';
+    return;
+  }
+  const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  out.innerHTML = shown.map(o => (SM.time ? `<span class="ts">${o.t} -&gt; </span>` : "") + esc(o.ln)).join("\n");
+  if (SM.auto) out.scrollTop = out.scrollHeight;
+}
+function smToggle(id, key) {
+  $(id).onclick = () => { SM[key] = !SM[key]; $(id).classList.toggle("on", SM[key]); $(id).setAttribute("aria-pressed", SM[key]); smRender(); };
+}
+smToggle("#sm-auto", "auto"); smToggle("#sm-time", "time");
+$("#sm-clear").onclick = () => { SM.lines = []; smRender(); };
+$("#sm-status").onchange = e => { SM.status = e.target.checked; smRender(); };
+$("#sm-form").onsubmit = e => {
+  e.preventDefault();
+  const v = $("#sm-in").value;
+  if (!LIVE.char) { toast("Not connected"); return; }
+  if (bleSend(v + $("#sm-end").value)) { tx(v); $("#sm-in").value = ""; }
+};
 
 /* ================= 3D bot ================= */
 let T3 = null;
