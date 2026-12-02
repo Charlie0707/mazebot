@@ -553,11 +553,12 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       </div>
     </section>
 
+    <!-- ================= LOG ================= -->
     <!-- ================= PRACTICE (no colours: loops the maze until stopped) ================= -->
     <section class="tab" id="t-practice" role="tabpanel" aria-labelledby="tb-practice" hidden>
       <div class="card">
         <div class="lbl"><span>Practice maze · ignores colour</span><b id="p-state">not connected</b></div>
-        <div class="linkstate">The robot follows the left wall round and round with the same PID and turns, and never looks at red or green. Put it in any maze, tap START, tap STOP when you are done. Needs <b>MazeRobotApp2.0.ino</b> on the robot.</div>
+        <div class="linkstate">The robot follows the left wall round and round with the same PID and turns, and never looks at red or green. Put it in any maze, tap START, tap STOP when you are done. Needs <b>MazeRobotApp.ino</b> on the robot.</div>
         <div class="link">
           <button class="btn go" id="p-start">START PRACTICE</button>
           <button class="btn stop" id="p-stop">STOP</button>
@@ -576,7 +577,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       </div>
     </section>
 
-    <!-- ================= LOG ================= -->
     <section class="tab" id="t-log" role="tabpanel" aria-labelledby="tb-log" hidden>
       <div class="card">
         <div class="lbl"><span>EEPROM run log · every 50 ms</span><b id="lg-bytes">0 / 1024 B</b></div>
@@ -1440,9 +1440,7 @@ function practiceLine(ln, p) {                     // watches the robot's lines 
   else if (p[0] === "Junction" && p.length >= 3 && PR.running) {
     PR.n++; PR.last = { L: "left", R: "right", S: "straight", B: "U-turn" }[p[2]] || p[2];
   }
-  const bm = ln.match(/^start button = (PRACTICE|MAZE RUN)/);   // the robot confirms y1 / y0
-  if (bm) $("#p-btnstate").textContent = bm[1].toLowerCase();
-  if (activeTab === "practice") showPractice();
+  showPractice();
 }
 $("#p-start").onclick = () => {
   if (!bleSend("y\n")) { toast("Connect on the HOME tab first"); return; }
@@ -1451,8 +1449,8 @@ $("#p-start").onclick = () => {
 $("#p-stop").onclick = () => {
   stopHold(false); bleSend("x"); setTimeout(() => bleSend("x"), 120); tx("x"); PR.running = false; showPractice();
 };
-$("#p-btn-prac").onclick = () => { if (bleSend("y1\n")) tx("y1"); else toast("Connect first"); };
-$("#p-btn-maze").onclick = () => { if (bleSend("y0\n")) tx("y0"); else toast("Connect first"); };
+$("#p-btn-prac").onclick = () => { if (bleSend("y1\n")) { tx("y1"); $("#p-btnstate").textContent = "practice"; } else toast("Connect first"); };
+$("#p-btn-maze").onclick = () => { if (bleSend("y0\n")) { tx("y0"); $("#p-btnstate").textContent = "maze run"; } else toast("Connect first"); };
 
 /* ================= tabs ================= */
 var activeTab = "drive";   // var: showLink() reads it before this line runs
