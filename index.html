@@ -2150,7 +2150,10 @@ function fbAnalyse(c) {
         a.hints.push("Tap APPLY FIX to correct the gyro scale, then run the turn again.");
         if (over != null && Math.abs(over) > 3) a.hints.push(`The first stop was ${Math.abs(over).toFixed(1)}° ${over > 0 ? "past" : "short"}: after the scale fix, run it again and it will suggest TURN EARLY.`);
         if (Math.abs(c.user - want) > 5) a.verdict = "bad";
-      } else if (over != null && over > 3) by(11, over, `First stop went ${over.toFixed(1)}° past. TURN EARLY up by that much.`);
+      } else if (over != null && over > 3) {
+        if (sv(11) + over <= tuDef(11).max) by(11, over, `First stop went ${over.toFixed(1)}° past. TURN EARLY up by that much.`);
+        else by(8, -20, `First stop went ${over.toFixed(1)}° past, more than TURN EARLY can fix (max ${tuDef(11).max}). It spins too fast to stop: SPIN FAST down 20.`);
+      }
       else if (over != null && over < -3) by(11, over, `First stop was ${(-over).toFixed(1)}° short. TURN EARLY down.`);
       else a.hints.push("The gyro says it stopped on target. Check it by eye and type what you SAW.");
       if (T[2] > 1500 * want / 90) a.hints.push(`Slow turn (${(T[2] / 1000).toFixed(1)} s). SPIN SLOW up 10 if it crawls at the end.`);
