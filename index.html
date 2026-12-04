@@ -316,6 +316,69 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 }
 .chip .dot.off { background: var(--dim); box-shadow: none; animation: none; }
 
+/* ---------- TUNE tab ---------- */
+#t-tune { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
+#t-tune .card { overflow: visible; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
+.seg .btn { padding: 8px 4px; font-size: 10.5px; color: var(--dim); }
+.seg .btn.on { color: #1c0b00; background: linear-gradient(180deg, #ff8f3d, #e0600a); border-color: #ffa060; }
+.sets { display: grid; gap: 6px; }
+.set { display: grid; grid-template-columns: 98px minmax(0, 1fr) auto; gap: 7px; align-items: center; }
+.set .nm { font-family: var(--f-mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; line-height: 1.15; }
+.set .nm small { display: block; font-weight: 400; font-size: 9px; color: var(--dim); letter-spacing: 0; }
+.set .val { display: flex; align-items: center; gap: 3px; }
+.set .num { font-family: var(--f-mono); font-weight: 700; font-size: 13.5px; min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.set.changed .num { color: var(--yellow); }
+.set.off .num { color: var(--dim); }
+.set .nudge { width: 24px; height: 24px; font-size: 14px; }
+.subhd { font-family: var(--f-mono); font-size: 9px; letter-spacing: .14em; color: var(--orange); padding-left: 10px; margin-top: 4px; text-transform: uppercase; }
+.saw { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 6px; align-items: center; }
+.saw .big { font-family: var(--f-mono); font-size: 22px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.saw .btn { padding: 7px 10px; font-size: 10.5px; }
+.saw .nudge { width: 30px; height: 30px; font-size: 16px; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.trio .btn { padding: 8px 4px; font-size: 10.5px; }
+.syncnote { font-family: var(--f-mono); font-size: 10px; color: var(--dim); padding-left: 10px; line-height: 1.4; }
+.syncnote b { color: var(--yellow); font-weight: 600; }
+@media (max-aspect-ratio: 1/1), (max-width: 620px) { #t-tune { grid-template-columns: minmax(0, 1fr); overflow: visible; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 621px) and (max-width: 900px) { #t-tune { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- PRACTICE map ---------- */
+#t-practice { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-content: start; overflow-y: auto; overscroll-behavior: contain; }
+#t-practice .card { overflow: visible; }
+.cv.pmap { flex: none; height: 300px; }
+#p-next.waiting { animation: pulse 1s infinite; box-shadow: 0 0 18px rgba(255,122,26,.6); }
+#p-speedmode .btn.on { color: #1c0b00; background: linear-gradient(180deg, #ff8f3d, #e0600a); border-color: #ffa060; }
+
+/* ---------- FEEDBACK tab ---------- */
+#t-feedback { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.05fr); align-content: start; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
+#t-feedback .card { overflow: visible; }
+.fbtests { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.fbtests .btn { padding: 8px 3px; font-size: 10px; letter-spacing: .05em; }
+.fbtests .btn.wide { grid-column: 1 / -1; }
+.fbtests .btn.on { border-color: var(--orange); color: var(--orange); }
+#fb-stop { padding-block: 10px; }
+.trimrow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+.trimrow .btn { padding: 8px 4px; font-size: 10px; letter-spacing: .04em; }
+.trimrow .big { font-family: var(--f-mono); font-size: 20px; font-weight: 700; min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.btn.tog.on { color: #04170b; }
+.cv.fbgraph { flex: none; height: 280px; }
+.cv.fbcard { flex: none; aspect-ratio: 4 / 5; height: auto; }
+.fbask { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--f-mono); font-size: 11px; padding-left: 10px; }
+.fbask:empty { display: none; }
+.fbask input { width: 74px; height: 30px; box-sizing: border-box; background: #07090b; border: 1px solid var(--orange); border-radius: 8px; color: var(--fg);
+  font-family: var(--f-mono); font-size: 16px; padding: 0 6px; user-select: text; -webkit-user-select: text; }
+.fbask .btn { padding: 7px 12px; font-size: 10.5px; }
+#fb-hist .res { cursor: pointer; text-align: left; color: inherit; font: inherit; font-family: var(--f-mono); font-size: 11px; }
+#fb-hist .res.sel { border-color: var(--orange); }
+.imgover { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; }
+.imgover[hidden] { display: none; }
+.imgover img { max-width: 100%; max-height: 72vh; border-radius: 8px; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+.imgover a.btn { text-decoration: none; color: inherit; }
+@media (max-aspect-ratio: 1/1), (max-width: 620px) { #t-practice { overflow: visible; } #t-practice .cv.pmap { height: 320px; } #t-feedback { grid-template-columns: minmax(0, 1fr); overflow: visible; } #t-feedback .cv.fbcard { height: auto; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 621px) and (max-width: 900px) { #t-feedback { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-height: 440px) and (min-width: 621px) { .rail { overflow-y: auto; scrollbar-width: none; } .tabbtn svg { width: 17px; height: 17px; } }
+
 /* ---------- portrait / narrow: stack and scroll ---------- */
 @media (max-aspect-ratio: 1/1), (max-width: 620px) {
   body { overflow: auto; }
@@ -346,10 +409,12 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   <nav class="rail" role="tablist" aria-label="Sections">
     <div class="logo" aria-hidden="true"><svg viewBox="-50 -50 100 100"><path class="spin gear-logo" fill="var(--orange)" fill-rule="evenodd"></path><circle r="9" fill="var(--bg)"></circle><circle r="4" fill="var(--orange)"></circle></svg></div>
     <button class="tabbtn" role="tab" data-tab="home" aria-selected="false" id="tb-home"><svg viewBox="0 0 24 24"><path d="M7 7a7 7 0 0 1 10 0M9.5 9.5a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="12.5" r="1.2"/><path d="M5 21l2-6h10l2 6"/></svg>HOME</button>
+    <button class="tabbtn" role="tab" data-tab="tune" aria-selected="false" id="tb-tune"><svg viewBox="0 0 24 24"><path d="M5 21v-7M5 10V3M12 21v-9M12 8V3M19 21v-5M19 12V3"/><path d="M2 14h6M9 8h6M16 16h6"/></svg>TUNE</button>
     <button class="tabbtn" role="tab" data-tab="drive" aria-selected="true" id="tb-drive"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-3M12 3v2M3 12h2M19 12h2M6 6l1.5 1.5"/></svg>DRIVE</button>
     <button class="tabbtn" role="tab" data-tab="pid" aria-selected="false" id="tb-pid"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="15" cy="12" r="2" fill="var(--panel)"/><circle cx="7" cy="18" r="2" fill="var(--panel)"/></svg>PID</button>
     <button class="tabbtn" role="tab" data-tab="map" aria-selected="false" id="tb-map"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h6M15 3v6M9 9v6h6M21 15h-6M9 21v-3"/></svg>MAZE</button>
     <button class="tabbtn" role="tab" data-tab="bot" aria-selected="false" id="tb-bot"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>3D BOT</button>
+    <button class="tabbtn" role="tab" data-tab="feedback" aria-selected="false" id="tb-feedback"><svg viewBox="0 0 24 24"><path d="M4 3v17h17"/><path d="M7 15l4-5 3 3 6-7"/></svg>FEEDBACK</button>
     <button class="tabbtn" role="tab" data-tab="practice" aria-selected="false" id="tb-practice"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2"/><path d="M19 4v5h-5M5 20v-5h5"/></svg>PRACTICE</button>
     <button class="tabbtn" role="tab" data-tab="log" aria-selected="false" id="tb-log"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>LOG</button>
     <button class="tabbtn" role="tab" data-tab="serial" aria-selected="false" id="tb-serial"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M8 14.5h8"/></svg>SERIAL</button>
@@ -493,11 +558,11 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <!-- ================= HOME (real robot, HomeTest.ino) ================= -->
     <section class="tab" id="t-home" role="tabpanel" aria-labelledby="tb-home" hidden>
       <div class="card">
-        <div class="lbl"><span>Bluetooth · app v9</span><b id="h-state">not connected</b></div>
+        <div class="lbl"><span>Bluetooth · app v11</span><b id="h-state">not connected</b></div>
         <div class="link">
           <button class="btn org" id="h-connect">CONNECT</button>
         </div>
-        <div class="linkstate" id="h-help">Upload <b>HomeTest.ino</b>, plug D0 back in, then tap CONNECT and pick <b>HMSoft</b> / <b>DSD TECH</b>.</div>
+        <div class="linkstate" id="h-help">Upload <b>MazeRobotApp2.0.ino</b> (v3), plug D0 back in, then tap CONNECT and pick <b>HMSoft</b> / <b>DSD TECH</b>.</div>
         <div class="lbl"><span>Drive by hand · hold a button</span><b id="h-drv">stopped</b></div>
         <div class="pad" id="h-pad">
           <span class="blank"></span>
@@ -522,7 +587,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
           <div class="readout"><span class="k">FRONT</span><span class="v" id="h-f">--</span><span class="tag" id="h-ft">&nbsp;</span></div>
           <div class="readout"><span class="k">RIGHT</span><span class="v" id="h-r">--</span><span class="tag" id="h-rt">&nbsp;</span></div>
         </div>
-        <div class="lbl"><span>Heading · GY-521</span><b id="h-head">--</b></div>
+        <div class="lbl"><span>Heading · GY-9250</span><b id="h-head">--</b></div>
         <div class="compass"><canvas id="cv-compass"></canvas></div>
         <div class="calrow">
           <button class="btn ghost" id="h-zero">ZERO</button>
@@ -553,6 +618,72 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       </div>
     </section>
 
+    <!-- ================= TUNE (every setting in MazeRobotApp2.0 v3, saved in the robot's EEPROM) ================= -->
+    <section class="tab" id="t-tune" role="tabpanel" aria-labelledby="tb-tune" hidden>
+      <div class="card">
+        <div class="lbl"><span>Which maze</span><b id="tu-sync">not connected</b></div>
+        <div class="seg" id="tu-maze">
+          <button class="btn" data-maze="0">HOME · PAPER</button>
+          <button class="btn" data-maze="1">SCHOOL · WOOD</button>
+        </div>
+        <div class="syncnote" id="tu-note">Each maze keeps its own wall distances. Everything else is shared. The robot saves every change, so it stays after power off.</div>
+        <div class="subhd">Maze shape · this maze only</div>
+        <div class="sets" data-grp="maze"></div>
+        <div class="trio" style="grid-template-columns:1fr 1fr">
+          <button class="btn" id="tu-load">RELOAD FROM ROBOT</button>
+          <button class="btn ghost" id="tu-defaults">RESET TO DEFAULTS</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="lbl"><span>Driving straight</span><b>walls → wheels → gyro</b></div>
+        <div class="sets" data-grp="straight"></div>
+        <div class="note">Walls steer first. The wheel layer slows whichever wheel spins faster. The gyro holds the maze direction only where there are no walls. Set a layer to 0 to switch it off.</div>
+        <div class="subhd">Front wall · slow down and brake</div>
+        <div class="sets" data-grp="front"></div>
+        <div class="seg" id="tu-brake">
+          <button class="btn" data-brake="120,25">SOFT</button>
+          <button class="btn" data-brake="200,40">MEDIUM</button>
+          <button class="btn" data-brake="255,60">HARD</button>
+          <button class="btn" data-brake="255,90">MAX</button>
+        </div>
+        <div class="trio" style="grid-template-columns:1fr 1fr">
+          <button class="btn" data-run="1">BRAKE TEST · WALL</button>
+          <button class="btn" data-run="2">BRAKE TEST · GYRO</button>
+        </div>
+        <div class="syncnote" id="tu-brakeres">Point it at a wall and run a brake test. The stop distance shows here.</div>
+      </div>
+
+      <div class="card">
+        <div class="lbl"><span>90° turns</span><b id="tu-turnstate">ready</b></div>
+        <div class="trio">
+          <button class="btn" data-run="l">LEFT 90°</button>
+          <button class="btn" data-run="t">RIGHT 90°</button>
+          <button class="btn" data-run="b">TURN 180°</button>
+        </div>
+        <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+          <div class="readout"><span class="k">FIRST STOP</span><span class="v" id="tu-first">--</span></div>
+          <div class="readout"><span class="k">AFTER FIX</span><span class="v" id="tu-final">--</span></div>
+          <div class="readout"><span class="k">GYRO SCALE</span><span class="v" id="tu-scale">--</span></div>
+        </div>
+        <div class="subhd">What did you see it really turn?</div>
+        <div class="saw">
+          <button class="nudge" data-saw="-5">«</button>
+          <button class="nudge" data-saw="-1">−</button>
+          <span class="big" id="tu-saw">90°</span>
+          <button class="nudge" data-saw="1">+</button>
+          <button class="nudge" data-saw="5">»</button>
+        </div>
+        <div class="trio" style="grid-template-columns:1fr 1fr">
+          <button class="btn org" id="tu-fixgyro">FIX GYRO</button>
+          <button class="btn" id="tu-fixearly">FIX OVERSHOOT</button>
+        </div>
+        <div class="syncnote" id="tu-turnhelp">1. Tap LEFT 90°. 2. Look at the robot: set what it <b>really</b> turned. 3. FIX GYRO. Repeat until it looks right. FIX OVERSHOOT sets TURN EARLY from how far the first stop went past.</div>
+        <div class="subhd">Turn settings</div>
+        <div class="sets" data-grp="turn"></div>
+      </div>
+    </section>
+
     <!-- ================= PRACTICE (no colours: loops the maze until stopped) ================= -->
     <section class="tab" id="t-practice" role="tabpanel" aria-labelledby="tb-practice" hidden>
       <div class="card">
@@ -573,8 +704,89 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
           <button class="btn" id="p-btn-prac">BUTTON = PRACTICE</button>
           <button class="btn" id="p-btn-maze">BUTTON = MAZE RUN</button>
         </div>
+        <div class="subhd">Watch it · slow motion</div>
+        <div class="seg" id="p-speedmode">
+          <button class="btn" data-pm="slow">SLOW-MO</button>
+          <button class="btn" data-pm="step">STEP</button>
+          <button class="btn" data-pm="normal">NORMAL</button>
+        </div>
+        <button class="btn org" id="p-next" style="padding-block:12px">NEXT ▶</button>
+        <div class="sets" data-grp="watch"></div>
+        <div class="syncnote" id="p-watchnote">SLOW-MO: slower corridors and a 1.5 s stop at every junction. STEP: it stops at each junction until you tap NEXT. NORMAL puts the speed back.</div>
+      </div>
+      <div class="card">
+        <div class="lbl"><span>Maze map · drawn from the junctions</span><b id="p-mapinfo">--</b></div>
+        <div class="cv pmap"><canvas id="cv-pmap"></canvas></div>
+        <div class="legend"><span><i style="background:var(--orange)"></i>wall</span><span><i style="background:rgba(255,122,26,.5)"></i>path</span><span><i style="background:var(--red)"></i>dead end</span><span><i style="background:var(--green)"></i>shortcut home</span></div>
+        <div class="syncnote" id="p-mapnote">Cell lengths come from the DISTANCE test on the FEEDBACK tab.</div>
+        <button class="btn ghost" id="p-clearmap" style="padding:6px;font-size:10px">CLEAR MAP</button>
       </div>
     </section>
+
+    <!-- ================= FEEDBACK (tests → graphs → a summary card to photograph) ================= -->
+    <section class="tab" id="t-feedback" role="tabpanel" aria-labelledby="tb-feedback" hidden>
+      <div class="card">
+        <div class="lbl"><span>Feedback tests</span><b id="fb-state">not connected</b></div>
+        <div class="subhd">The 4 core tests</div>
+        <div class="fbtests" id="fb-core">
+          <button class="btn" data-fb="wall">STRAIGHT · WALLS</button>
+          <button class="btn" data-fb="gyro">STRAIGHT · GYRO</button>
+          <button class="btn" data-fb="left">LEFT 90°</button>
+          <button class="btn" data-fb="right">RIGHT 90°</button>
+          <button class="btn" data-fb="u180">TURN 180°</button>
+          <button class="btn" data-fb="brake">BRAKE AT WALL</button>
+          <button class="btn wide" data-fb="maze">HOME MAZE RUN · GRAPHED</button>
+        </div>
+        <div class="subhd">Set-up checks</div>
+        <div class="fbtests" id="fb-cal">
+          <button class="btn" data-fb="dist">DISTANCE · TAPE</button>
+          <button class="btn" data-fb="survey">SENSOR SURVEY</button>
+          <button class="btn" data-fb="still">SIT STILL 20 s</button>
+          <button class="btn" data-fb="motor">MOTOR CHECK</button>
+          <button class="btn" data-fb="sqL">SQUARE · 4 LEFTS</button>
+          <button class="btn" data-fb="sqR">SQUARE · 4 RIGHTS</button>
+          <button class="btn" data-fb="offc">OFF-CENTRE START</button>
+          <button class="btn" data-fb="junc">JUNCTION STOP</button>
+          <button class="btn wide" data-fb="colour">COLOUR SENSOR</button>
+        </div>
+        <button class="btn stop" id="fb-stop">STOP</button>
+        <div class="subhd">Manual trim · it still won't drive straight</div>
+        <div class="trimrow">
+          <button class="btn" id="fb-veerL">◀ IT VEERS LEFT</button>
+          <span class="big" id="fb-trim">0</span>
+          <button class="btn" id="fb-veerR">IT VEERS RIGHT ▶</button>
+        </div>
+        <div class="syncnote">Each tap moves 2 power from one motor to the other (TRIM). + = more power to the RIGHT motor. Saved on the robot.</div>
+        <div class="trimrow" style="grid-template-columns:1fr auto">
+          <span class="syncnote" style="padding-left:10px">Graph every maze run (START button too)</span>
+          <button class="btn tog" id="fb-rungraph" aria-pressed="false">OFF</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="lbl"><span id="fb-gtitle">Graph</span><b id="fb-gnow">--</b></div>
+        <div class="cv fbgraph"><canvas id="cv-fb"></canvas></div>
+        <div class="fbask" id="fb-ask"></div>
+        <div class="syncnote" id="fb-how">Pick a test. The robot sends its numbers while it moves, the graph draws live, and the summary card fills in when it finishes.</div>
+      </div>
+
+      <div class="card">
+        <div class="lbl"><span>Summary card · screenshot or save</span><b id="fb-verdict">--</b></div>
+        <div class="cv fbcard"><canvas id="cv-fbcard"></canvas></div>
+        <div class="trio" style="grid-template-columns:1fr 1fr">
+          <button class="btn org" id="fb-save">SAVE IMAGE</button>
+          <button class="btn" id="fb-apply">APPLY FIX</button>
+        </div>
+        <div class="lbl"><span>History · this phone</span><b id="fb-nhist">0</b></div>
+        <div class="results" id="fb-hist"></div>
+        <button class="btn ghost" id="fb-clear" style="padding:6px;font-size:10px">CLEAR HISTORY</button>
+      </div>
+    </section>
+    <div class="imgover" id="fb-over" hidden>
+      <img id="fb-img" alt="Feedback summary card">
+      <div class="note" style="text-align:center;color:var(--fg)">Press and hold the picture → <b>Save to Photos</b> (or take a screenshot).</div>
+      <div class="link" style="width:min(420px,100%)"><a class="btn" id="fb-dl" download="mazebot-feedback.png">DOWNLOAD</a><button class="btn org" id="fb-close">CLOSE</button></div>
+    </div>
 
     <!-- ================= LOG ================= -->
     <section class="tab" id="t-log" role="tabpanel" aria-labelledby="tb-log" hidden>
@@ -592,10 +804,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
         <div class="lbl"><span>Serial · 9600 baud</span><b>TX / RX</b></div>
         <div class="console" id="console" aria-live="polite"></div>
         <form class="cmdrow" id="cmdform">
-          <button type="button" class="btn" data-cmd="r">r · READ</button>
-          <button type="button" class="btn" data-cmd="v">v · STREAM</button>
-          <button type="button" class="btn" data-cmd="l">l · LOG</button>
-          <input id="cmdin" placeholder="p22.5" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command">
+          <button type="button" class="btn" data-cmd="u">u · SETTINGS</button>
+          <button type="button" class="btn" data-cmd="n">n · MAZE</button>
+          <button type="button" class="btn" data-cmd="x">x · STOP</button>
+          <input id="cmdin" placeholder="u1 3.5" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command">
           <button class="btn org" type="submit">SEND</button>
         </form>
       </div>
@@ -615,7 +827,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
           <button class="sm-ic" id="sm-clear" title="Clear Output"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
         </div>
         <div class="sm-sel">
-          <label><input type="checkbox" id="sm-status" checked> status lines (S / E)</label>
+          <label><input type="checkbox" id="sm-status" checked> status lines (S / D)</label>
           <select id="sm-end" aria-label="Line ending">
             <option value="">No Line Ending</option><option value="&#10;" selected>New Line</option>
             <option value="&#13;">Carriage Return</option><option value="&#13;&#10;">Both NL &amp; CR</option></select>
@@ -1090,7 +1302,7 @@ function command(raw) {
     sensors(); rx(`L ${R.sonar.l.toFixed(2)}  F ${R.sonar.f.toFixed(2)}  R ${R.sonar.r.toFixed(2)}  colour ${R.floor}  battery ${R.batt.toFixed(2)}`);
   } else if (c === "v") {
     streaming = !streaming; sys(streaming ? "PID stream on: error  P  I  D" : "PID stream off");
-  } else if (c === "l") {
+  } else if (c === "q") {
     const src = R.log.length ? R : lastRun;
     if (!src || !src.log.length) { rx("Last run: (empty)"); return; }
     const g = src.gains || G; rx(`Last run: Kp=${(+g.p).toFixed(2)} Ki=${(+g.i).toFixed(2)} Kd=${(+g.d).toFixed(2)}`); rx("time_s\terror_cm");
@@ -1099,7 +1311,7 @@ function command(raw) {
     sys(`(${src.log.length - 24} more rows hidden in the mockup)`); rx("End of log");
   } else if (c === "g") startRun();
   else if (c === "x") stopRun();
-  else sys("unknown command. Try p, i, d, s, r, v, l, g, x");
+  else sys("unknown command. Try p, i, d, s, r, v, q, g, x");
 }
 $$("[data-cmd]").forEach(b => b.onclick = () => command(b.dataset.cmd));
 $("#cmdform").addEventListener("submit", e => { e.preventDefault(); const i = $("#cmdin"); command(i.value); i.value = ""; });
@@ -1162,8 +1374,8 @@ async function bleConnect() {
     bleSend("m" + HS.speed + "\n");              // this phone's drive settings
     bleSend(astopCmd() + "\n");
     bleSend("c" + HS.fix + "\n");
-    bleSend("g0\n");                             // asks the robot for its gyro scale (0 = don't change it)
-    bleSend("e0\n");                             // and its TURN_EARLY
+    bleSend((FB.runGraph ? "v1" : "v0") + "\n");    // graph maze runs or not (FEEDBACK tab)
+    setTimeout(tuLoadAll, 600);                  // and every TUNE setting (U id value lines)
   } catch (e) {
     $("#h-state").textContent = "not connected";
     const why = (e.name || "Error") + ": " + (e.message || e);
@@ -1188,6 +1400,10 @@ function showLink() {
   $("#h-tests").classList.toggle("offline", !on);
   $("#h-help").classList.toggle("live", on);
   if (activeTab === "serial") smRender();
+  if (window.TU) {   // TU is made further down; skip on the very first call at page load
+    if (!on) TU.synced = false;
+    if (activeTab === "tune") renderTune();
+  }
   if (on) $("#h-help").innerHTML = "Hold a drive button to move. Let go and the robot stops. It also stops by itself if the signal drops.";
 }
 $("#h-connect").onclick = bleConnect;
@@ -1196,6 +1412,8 @@ $("#h-connect").onclick = bleConnect;
 function onRobotLine(ln) {
   const p = ln.split(/\s+/);
   practiceLine(ln, p);
+  if (fbLine(ln, p)) return;                      // graph data: not printed in the LOG
+  if (tuneLine(ln, p)) { rx(ln); return; }
   if (p[0] === "S" && p.length >= 7) {           // S left front right heading battery colour
     LIVE.l = +p[1]; LIVE.f = +p[2]; LIVE.r = +p[3]; LIVE.head = +p[4]; LIVE.batt = +p[5]; LIVE.col = p[6]; LIVE.last = performance.now();
     // drift check: while nothing has been sent for 2 s the robot is sitting still,
@@ -1211,13 +1429,12 @@ function onRobotLine(ln) {
     LIVE.pts.push(+p[1]); if (LIVE.pts.length > 400) LIVE.pts.shift(); return;
   }
   if (p[0] === "TURN" && p.length >= 4) {        // TURN wanted turned ms
-    const want = +p[1], got = +p[2], off = got - want;
-    LIVE.turnOffs.push(off); if (LIVE.turnOffs.length > 5) LIVE.turnOffs.shift();
+    const want = +p[1], got = +p[2], off = got - want;   // (the overshoot list is filled by the "first stop" line)
     const extra = p.length >= 7 ? ` · wheels ${p[5]}/${p[6]}` + (+p[4] ? ` · ⚠ ${p[4]} I2C glitch` : "") : "";
     addResult(LIVE.lastTurn || (want + "°"), `${got.toFixed(1)}° in ${(+p[3] / 1000).toFixed(2)} s${extra}`, off, Math.abs(off) <= 3 ? "good" : Math.abs(off) <= 8 ? "ok" : "bad", (off >= 0 ? "+" : "") + off.toFixed(1) + "°");
     LIVE.testing = null; rx(ln); return;
   }
-  if (p[0] === "RESULT" && p.length >= 7) {      // RESULT WALL|GYRO seconds avgError leftPulses rightPulses why
+  if (p[0] === "RESULT" && (p[1] === "WALL" || p[1] === "GYRO") && p.length >= 7) {   // RESULT WALL|GYRO seconds avgError leftPulses rightPulses why
     const wall = p[1] === "WALL", avg = +p[3], lp = +p[4], rp = +p[5];
     const unit = wall ? " cm" : "°", lim = wall ? [1, 2.5] : [2, 5];
     const bal = lp + rp > 0 ? ((lp - rp) / Math.max(lp, rp) * 100) : 0;
@@ -1240,7 +1457,7 @@ function onRobotLine(ln) {
     rx(ln); return;
   }
   if (ln === "gyro zeroed") { LIVE.hist = []; toast("Gyro recalibrated"); rx(ln); return; }
-  if (/^TEST [12]/.test(ln)) { LIVE.pts = []; LIVE.testing = ln.startsWith("TEST 1") ? "wall" : "gyro"; }
+  if (/^TEST (WALL|GYRO)/.test(ln)) { LIVE.pts = []; LIVE.testing = ln.startsWith("TEST WALL") ? "wall" : "gyro"; }
   rx(ln);                                         // anything else goes to the LOG console
 }
 function addResult(what, got, _v, grade, gradeTxt) {
@@ -1336,12 +1553,12 @@ $("#h-recal").onclick = () => {
 // TUNE TURNS: average how far the last turns over/undershot and move TURN_EARLY by that much
 $("#h-tune").onclick = () => {
   if (!LIVE.char) { toast("Connect first"); return; }
-  if (LIVE.early == null) { toast("Robot didn't report TURN_EARLY: re-upload HomeTest"); return; }
+  if (LIVE.early == null) { toast("Robot didn't report TURN_EARLY: upload MazeRobotApp2.0 v3"); return; }
   const offs = LIVE.turnOffs;
-  if (offs.length < 2) { toast("Do 2 or more 90° turns first"); return; }
-  const avg = offs.reduce((a, b) => a + b, 0) / offs.length;
-  const next = Math.round(clamp(LIVE.early + avg, 0, 40) * 2) / 2;
-  bleSend("e" + next + "\n"); tx("e" + next);
+  if (offs.length < 2) { toast("Do 2 or more test turns first"); return; }
+  const avg = offs.reduce((a, b) => a + b, 0) / offs.length;    // + = the first stop went past the target
+  const next = Math.round(clamp(LIVE.early + avg, 0, 30) * 2) / 2;
+  bleSend("u11 " + next + "\n"); tx("u11 " + next);
   addResult("TUNE", `${offs.length} turns were ${avg >= 0 ? "+" : ""}${avg.toFixed(1)}° off · early ${LIVE.early.toFixed(1)} → ${next.toFixed(1)}`, 0, "ok", "sent");
   LIVE.turnOffs = [];
 };
@@ -1374,7 +1591,7 @@ $("#h-cal").onclick = () => {
   if (said < 15) { toast("Barely moved: try CAL again"); return; }
   const cur = LIVE.scale || 1, next = +(cur * 90 / said).toFixed(3);
   if (next < 0.25 || next > 4.5) { toast(`Odd result (${said.toFixed(0)}°): try CAL again`); return; }
-  bleSend("g" + next + "\n"); tx("g" + next);
+  bleSend("u12 " + next + "\n"); tx("u12 " + next);
   addResult("GYRO CAL", `gyro said ${said.toFixed(1)}° for a real 90°`, 0, Math.abs(next - cur) < 0.05 ? "good" : "ok", "scale " + next.toFixed(2));
 };
 
@@ -1425,25 +1642,131 @@ function renderHomeChart() {
 showLink();
 
 /* ================= practice tab (no colours, loops the maze) ================= */
-const PR = { running: false, n: 0, last: "--" };
+const PR = { running: false, n: 0, last: "--", waiting: false, J: [], normalSpeed: 150 };
+try { const s = JSON.parse(localStorage.getItem("mazebot-map") || "{}"); PR.J = s.J || []; PR.normalSpeed = s.normalSpeed || 150; } catch (e) {}
+function savePR() { try { localStorage.setItem("mazebot-map", JSON.stringify({ J: PR.J, normalSpeed: PR.normalSpeed })); } catch (e) {} }
 function showPractice() {
   const on = !!LIVE.char;
   $("#p-state").textContent = on ? "LIVE" : "not connected";
-  $("#p-run").textContent = PR.running ? "RUNNING" : "idle";
+  $("#p-run").textContent = PR.waiting ? "TAP NEXT" : PR.running ? "RUNNING" : "idle";
   $("#p-n").textContent = PR.n;
   $("#p-last").textContent = PR.last;
   if (LIVE.l != null) $("#p-sens").textContent = [LIVE.l, LIVE.f, LIVE.r].map(v => v >= 999 ? "far" : (+v).toFixed(0)).join(" / ");
+  $("#p-next").classList.toggle("waiting", PR.waiting);
+  const pause = +tuVal(23), step = +tuVal(24);
+  $$("#p-speedmode .btn").forEach(b => b.classList.toggle("on", b.dataset.pm === (step ? "step" : pause > 0 ? "slow" : "normal")));
+  ["#p-speedmode", "#p-next"].forEach(s => $$(s).forEach(el => el.classList.toggle("offline", !on)));
+  TUNE_DEFS.filter(d => d.g === "watch").forEach(d => { if (TU.pending[d.id] == null) showTuneRow(d.id, tuVal(d.id)); });
+  renderMazeMap();
 }
 function practiceLine(ln, p) {                     // watches the robot's lines for the practice run
-  if (/^PRACTICE GO/.test(ln)) { PR.running = true; PR.n = 0; PR.last = "--"; }
-  else if (/^Stopped/.test(ln) || /^GO!/.test(ln)) PR.running = false;
-  else if (p[0] === "Junction" && p.length >= 3 && PR.running) {
-    PR.n++; PR.last = { L: "left", R: "right", S: "straight", B: "U-turn" }[p[2]] || p[2];
+  if (/^(PRACTICE GO|GO!)/.test(ln)) { PR.running = true; PR.n = 0; PR.last = "--"; PR.waiting = false; PR.J = []; savePR(); }
+  else if (/^(Stopped|EMERGENCY STOP|PARKED)/.test(ln)) { PR.running = false; PR.waiting = false; }
+  else if (p[0] === "J" && p.length >= 4) {         // J pulses LSR choice
+    PR.n++; PR.last = { L: "left", R: "right", S: "straight", B: "U-turn" }[p[3]] || p[3];
+    PR.J.push([+p[1], p[2], p[3]]); savePR();
   }
+  else if (/^STEP/.test(ln)) { PR.waiting = true; if (activeTab !== "practice") toast("Robot waiting: tap NEXT on PRACTICE"); }
   const bm = ln.match(/^start button = (PRACTICE|MAZE RUN)/);   // the robot confirms y1 / y0
   if (bm) $("#p-btnstate").textContent = bm[1].toLowerCase();
   if (activeTab === "practice") showPractice();
 }
+
+/* ---- maze map: rebuilt from the J lines (how far, which ways were open, which way it went) ---- */
+// edges between cells: "x,y,0" = the wall on the north side of cell x,y, "x,y,1" = east side.
+// true = open, false = wall. South / west sides are stored as the neighbour's north / east.
+function edgeKey(x, y, d) { return d === 2 ? `${x},${y + 1},0` : d === 3 ? `${x - 1},${y},1` : `${x},${y},${d}`; }
+function buildMap(J) {
+  const ppcm = FB.ppcm;
+  let ppcell = ppcm ? ppcm * CELL_CM : null, guessed = false;
+  if (!ppcell) {                                     // no DISTANCE test yet: call the shortest stretch 1 cell
+    const d = J.map(j => j[0]).filter(v => v > 50);
+    ppcell = d.length ? Math.min(...d) : 1000; guessed = true;
+  }
+  const edges = new Map(), cells = new Set(["0,0"]), path = [[0, 0]], dead = [];
+  let x = 0, y = 0, dir = 0;                         // starts at 0,0 facing "up" the screen
+  const edge = (x, y, d, open) => edges.set(edgeKey(x, y, d), open);
+  J.forEach(([pulses, lsr, ch]) => {
+    const n = Math.max(0, Math.round(pulses / ppcell));
+    for (let k = 1; k <= n; k++) {
+      edge(x, y, dir, true);
+      x += DX[dir]; y += DY[dir]; cells.add(x + "," + y); path.push([x, y]);
+      if (k < n) { edge(x, y, (dir + 3) % 4, false); edge(x, y, (dir + 1) % 4, false); }   // corridor: walls both sides
+    }
+    edge(x, y, (dir + 3) % 4, lsr[0] === "1");
+    edge(x, y, dir, lsr[1] === "1");
+    edge(x, y, (dir + 1) % 4, lsr[2] === "1");
+    if (ch === "B") dead.push([x, y]);
+    dir = (dir + { L: 3, S: 0, R: 1, B: 2 }[ch]) % 4;
+  });
+  // shortcut home: shortest way back to the start through known open sides (breadth-first search)
+  const prev = new Map([[x + "," + y, null]]), q = [[x, y]];
+  while (q.length) {
+    const [cx, cy] = q.shift();
+    if (cx === 0 && cy === 0) break;
+    for (let d = 0; d < 4; d++) {
+      const nx = cx + DX[d], ny = cy + DY[d], k = nx + "," + ny;
+      if (edges.get(edgeKey(cx, cy, d)) === true && cells.has(k) && !prev.has(k)) { prev.set(k, cx + "," + cy); q.push([nx, ny]); }
+    }
+  }
+  const home = [];
+  if (prev.has("0,0")) for (let k = "0,0"; k; k = prev.get(k)) home.push(k.split(",").map(Number));
+  return { edges, cells, path, dead, x, y, dir, home, guessed, ppcell };
+}
+function renderMazeMap() {
+  const cv = $("#cv-pmap"), { x, w, h } = fit(cv); if (w < 40 || h < 40) return;
+  const m = buildMap(PR.J), pts = [...m.cells].map(k => k.split(",").map(Number));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const cols = x1 - x0 + 1, rows = y1 - y0 + 1, s = Math.min(70, (w - 16) / cols, (h - 16) / rows);
+  const ox = (w - cols * s) / 2, oy = (h - rows * s) / 2;
+  const cx = gx => ox + (gx - x0) * s, cy = gy => oy + (gy - y0) * s;
+  pts.forEach(([gx, gy]) => { x.fillStyle = "#13161b"; x.fillRect(cx(gx) + 1, cy(gy) + 1, s - 2, s - 2); });
+  x.fillStyle = "rgba(53,217,122,.25)"; x.fillRect(cx(0) + 1, cy(0) + 1, s - 2, s - 2);
+  // walls
+  x.lineCap = "round";
+  m.edges.forEach((open, k) => {
+    const [gx, gy, d] = k.split(",").map(Number);
+    if (open) return;
+    x.strokeStyle = C.orange; x.lineWidth = Math.max(2, s / 12); x.beginPath();
+    if (d === 0) { x.moveTo(cx(gx), cy(gy)); x.lineTo(cx(gx) + s, cy(gy)); }
+    else { x.moveTo(cx(gx) + s, cy(gy)); x.lineTo(cx(gx) + s, cy(gy) + s); }
+    x.stroke();
+  });
+  const mid = ([gx, gy]) => [cx(gx) + s / 2, cy(gy) + s / 2];
+  // path driven
+  x.strokeStyle = "rgba(255,122,26,.5)"; x.lineWidth = Math.max(2, s / 8); x.lineJoin = "round"; x.beginPath();
+  m.path.forEach((p, i) => { const [px, py] = mid(p); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke();
+  // shortcut home
+  if (m.home.length > 1) {
+    x.strokeStyle = C.green; x.lineWidth = 2.5; x.setLineDash([6, 5]); x.beginPath();
+    m.home.forEach((p, i) => { const [px, py] = mid(p); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.setLineDash([]);
+  }
+  // dead ends
+  x.strokeStyle = C.red; x.lineWidth = 2.5;
+  m.dead.forEach(p => { const [px, py] = mid(p), r = s * 0.18; x.beginPath(); x.moveTo(px - r, py - r); x.lineTo(px + r, py + r); x.moveTo(px + r, py - r); x.lineTo(px - r, py + r); x.stroke(); });
+  // start + robot
+  x.font = `700 ${Math.max(9, s / 5)}px JetBrains Mono, monospace`; x.fillStyle = C.green; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText("START", cx(0) + s / 2, cy(0) + s * 0.82);
+  const [rx0, ry0] = mid([m.x, m.y]), a = m.dir * Math.PI / 2, r = s * 0.26;
+  x.save(); x.translate(rx0, ry0); x.rotate(a); x.fillStyle = C.yellow; x.beginPath(); x.moveTo(0, -r); x.lineTo(r * 0.8, r * 0.8); x.lineTo(-r * 0.8, r * 0.8); x.closePath(); x.fill(); x.restore();
+  $("#p-mapinfo").textContent = PR.J.length ? `${m.cells.size} cells · ${m.dead.length} dead ends` : "no run yet";
+  $("#p-mapnote").textContent = !PR.J.length ? "Start a practice run: each junction adds to the map." :
+    (m.guessed ? "Cell length guessed (shortest stretch = 1 cell). Do the DISTANCE test on FEEDBACK for real lengths. " : "") +
+    (m.home.length > 1 ? `Shortcut home: ${m.home.length - 1} cells (it drove ${m.path.length - 1}).` : "");
+}
+$("#p-clearmap").onclick = () => { PR.J = []; savePR(); showPractice(); };
+$("#p-next").onclick = () => { if (bleSend("j")) { tx("j"); PR.waiting = false; showPractice(); } else toast("Connect first"); };
+$$("#p-speedmode .btn").forEach(b => b.onclick = () => {
+  if (!LIVE.char) { toast("Connect first"); return; }
+  const pm = b.dataset.pm, sp = +tuVal(6), send = [];
+  if (pm !== "normal" && sp > 110) { PR.normalSpeed = sp; savePR(); }
+  if (pm === "slow") send.push("u23 1500", "u24 0", "u6 110");
+  if (pm === "step") send.push("u24 1", "u6 110");
+  if (pm === "normal") send.push("u23 0", "u24 0", "u6 " + PR.normalSpeed);
+  send.forEach((cmd, i) => setTimeout(() => { bleSend(cmd + "\n"); tx(cmd); }, i * 300));
+  toast({ slow: "Slow motion on", step: "Step mode: tap NEXT at each junction", normal: "Normal speed " + PR.normalSpeed }[pm]);
+});
 $("#p-start").onclick = () => {
   if (!bleSend("y\n")) { toast("Connect on the HOME tab first"); return; }
   tx("y"); toast("Practice started");
@@ -1454,10 +1777,762 @@ $("#p-stop").onclick = () => {
 $("#p-btn-prac").onclick = () => { if (bleSend("y1\n")) tx("y1"); else toast("Connect first"); };
 $("#p-btn-maze").onclick = () => { if (bleSend("y0\n")) tx("y0"); else toast("Connect first"); };
 
+/* ================= TUNE tab (MazeRobotApp2.0 v3 settings) ================= */
+// id = the number in the sketch's Settings box. The robot answers "U id value" for each.
+// d = the sketch's default (shown until the robot sends its real numbers).
+const TUNE_DEFS = [
+  { id: 17, g: "maze", n: "CENTER", h: "cm to the wall, one wall only", min: 2, max: 10, step: 0.1, d: [5.2, 5.5] },
+  { id: 18, g: "maze", n: "WALL", h: "side farther = opening", min: 8, max: 25, step: 0.1, d: [13.3, 13.6] },
+  { id: 19, g: "maze", n: "OPEN", h: "front farther = go straight", min: 8, max: 30, step: 0.1, d: [14.4, 14.4] },
+  { id: 15, g: "maze", n: "ADVANCE", h: "ms into a junction", min: 0, max: 800, step: 5, d: 205 },
+  { id: 16, g: "maze", n: "EXIT", h: "ms to ignore openings after a turn", min: 0, max: 1500, step: 10, d: 494 },
+  { id: 1, g: "straight", n: "Kp", h: "wall: push to the middle", min: 0, max: 20, step: 0.1, d: 3.0, c: "var(--orange)" },
+  { id: 2, g: "straight", n: "Ki", h: "wall: fix a steady lean", min: 0, max: 10, step: 0.1, d: 3.4, c: "var(--blue)" },
+  { id: 3, g: "straight", n: "Kd", h: "wall: calm the wobble", min: 0, max: 10, step: 0.1, d: 2.8, c: "var(--purple)" },
+  { id: 4, g: "straight", n: "WHEELS", h: "ENC_K · match the wheels", min: 0, max: 5, step: 0.1, d: 1.0, c: "var(--green)" },
+  { id: 5, g: "straight", n: "GYRO", h: "GYRO_K · hold heading, no walls", min: 0, max: 15, step: 0.1, d: 6.0, c: "var(--yellow)" },
+  { id: 6, g: "straight", n: "SPEED", h: "corridor speed", min: 60, max: 255, step: 5, d: 150, c: "var(--green)" },
+  { id: 21, g: "front", n: "SLOW AT", h: "cm: start slowing down", min: 8, max: 40, step: 0.5, d: [20, 20] },
+  { id: 20, g: "front", n: "BRAKE AT", h: "cm: brake this close", min: 3, max: 15, step: 0.5, d: [7, 7], c: "var(--red)" },
+  { id: 7, g: "front", n: "CRAWL", h: "slowest speed near a wall", min: 50, max: 200, step: 5, d: 100 },
+  { id: 13, g: "front", n: "BRAKE PWR", h: "reverse pulse strength", min: 0, max: 255, step: 5, d: 200, c: "var(--red)" },
+  { id: 14, g: "front", n: "BRAKE MS", h: "reverse pulse length", min: 0, max: 200, step: 5, d: 40, c: "var(--red)" },
+  { id: 8, g: "turn", n: "SPIN FAST", h: "speed at the start", min: 60, max: 255, step: 5, d: 150 },
+  { id: 9, g: "turn", n: "SPIN SLOW", h: "speed at the end", min: 50, max: 200, step: 5, d: 110 },
+  { id: 10, g: "turn", n: "SLOW FROM", h: "degrees before the target", min: 5, max: 90, step: 1, d: 35 },
+  { id: 11, g: "turn", n: "TURN EARLY", h: "cut motors this early (deg)", min: 0, max: 30, step: 0.5, d: 3.0 },
+  { id: 12, g: "turn", n: "GYRO SCALE", h: "FIX GYRO sets this", min: 0.5, max: 2, step: 0.005, d: 1.0, c: "var(--blue)" },
+  { id: 22, g: "straight", n: "TRIM", h: "+ = more power to RIGHT motor", min: -40, max: 40, step: 1, d: 0, c: "var(--blue)" },
+  { id: 23, g: "watch", n: "PAUSE", h: "ms stop at junctions", min: 0, max: 3000, step: 100, d: 0 },
+  { id: 24, g: "watch", n: "STEP", h: "1 = wait for NEXT", min: 0, max: 1, step: 1, d: 0 },
+];
+// var (not const): showLink() can run before this line.
+var TU = { vals: {}, synced: false, maze: 0, first: null, final: null, want: 90, saw: 90, pending: {}, timers: {} };
+const tuDef = id => TUNE_DEFS.find(d => d.id === id);
+const tuDefault = d => Array.isArray(d.d) ? d.d[TU.maze] : d.d;
+const tuVal = id => { const d = tuDef(id); return TU.vals[id] != null ? TU.vals[id] : tuDefault(d); };
+const tuFmt = (d, v) => d.step >= 1 ? String(Math.round(v)) : d.step >= 0.1 ? (+v).toFixed(1) : (+v).toFixed(3);
+
+// build one row per setting: name + hint | slider | − value +
+TUNE_DEFS.forEach(d => {
+  const row = document.createElement("div");
+  row.className = "set"; row.dataset.id = d.id;
+  row.innerHTML = `<span class="nm">${d.n}<small>${d.h}</small></span>
+    <input type="range" min="${d.min}" max="${d.max}" step="${d.step}" aria-label="${d.n}"${d.c ? ` style="--c:${d.c}"` : ""}>
+    <span class="val"><button class="nudge" data-d="-1">−</button><span class="num"></span><button class="nudge" data-d="1">+</button></span>`;
+  $(`.sets[data-grp="${d.g}"]`).appendChild(row);
+  const sl = row.querySelector("input");
+  sl.addEventListener("input", () => { showTuneRow(d.id, +sl.value, true); });
+  sl.addEventListener("change", () => tuSend(d.id, +sl.value));
+  row.querySelectorAll(".nudge").forEach(b => b.onclick = () => {
+    const v = clamp(+(+tuShown(d.id) + d.step * +b.dataset.d).toFixed(4), d.min, d.max);
+    showTuneRow(d.id, v, true);
+    clearTimeout(TU.timers[d.id]);                 // tapping + several times sends once
+    TU.timers[d.id] = setTimeout(() => tuSend(d.id, v), 450);
+  });
+});
+function tuShown(id) { return +$(`.set[data-id="${id}"] input`).value; }
+function showTuneRow(id, v, changed = false) {
+  const d = tuDef(id), row = $(`.set[data-id="${id}"]`); if (!row) return;
+  const sl = row.querySelector("input");
+  sl.value = v; fill(sl);
+  row.querySelector(".num").textContent = (id === 4 || id === 5) && +v === 0 ? "off" : id === 24 ? (+v ? "on" : "off") : tuFmt(d, v);
+  row.classList.toggle("changed", changed);
+  row.classList.toggle("off", (id === 4 || id === 5) && +v === 0);
+}
+function tuSend(id, v) {
+  const d = tuDef(id);
+  v = +(+v).toFixed(d.step >= 1 ? 0 : 3);
+  if (!LIVE.char) { toast("Connect on the HOME tab first"); showTuneRow(id, tuVal(id)); return; }
+  TU.pending[id] = v;
+  if (bleSend(`u${id} ${v}\n`)) tx(`u${id} ${v}`);
+}
+function renderTune() {
+  TUNE_DEFS.forEach(d => { if (TU.pending[d.id] == null) showTuneRow(d.id, tuVal(d.id)); });
+  $$("#tu-maze .btn").forEach(b => b.classList.toggle("on", +b.dataset.maze === TU.maze));
+  const bp = tuVal(13), bm = tuVal(14);
+  $$("#tu-brake .btn").forEach(b => b.classList.toggle("on", b.dataset.brake === `${bp},${bm}`));
+  $("#tu-sync").textContent = !LIVE.char ? "not connected" : TU.synced ? "synced with robot" : "loading…";
+  $("#tu-sync").style.color = LIVE.char && TU.synced ? "var(--green)" : "";
+  $("#tu-scale").textContent = (+tuVal(12)).toFixed(3);
+  $("#tu-first").textContent = TU.first == null ? "--" : TU.first.toFixed(1) + "°";
+  $("#tu-final").textContent = TU.final == null ? "--" : TU.final.toFixed(1) + "°";
+  $("#tu-saw").textContent = TU.saw + "°";
+  $("#tu-turnstate").textContent = LIVE.testing === "turn" ? "turning…" : "ready";
+  ["#tu-maze", "#tu-brake", "#t-tune [data-run]", "#tu-fixgyro", "#tu-fixearly", "#tu-load", "#tu-defaults"]
+    .forEach(s => $$(s).forEach(el => el.classList.toggle("offline", !LIVE.char)));
+}
+// lines from the robot that belong to this tab
+function tuneLine(ln, p) {
+  let m;
+  if ((m = ln.match(/^U (\d+) (-?[\d.]+)/))) {
+    const id = +m[1], v = +m[2];
+    TU.vals[id] = v; delete TU.pending[id];
+    if (id === 11) { LIVE.early = v; $("#h-early").innerHTML = "turn early <b>" + v.toFixed(1) + "°</b>"; }
+    if (id === 12) LIVE.scale = v;
+    if (id === 24) TU.synced = true;               // the list ends with 24
+    if (activeTab === "tune") renderTune();
+    if (activeTab === "feedback" && id === 22) fbRender();
+    if (activeTab === "practice" && id >= 23) showPractice();
+    return true;
+  }
+  if ((m = ln.match(/^MAZE (HOME|SCHOOL)/))) { TU.maze = m[1] === "HOME" ? 0 : 1; return false; }
+  if ((m = ln.match(/^first stop (-?[\d.]+)/))) {
+    TU.first = +m[1];
+    LIVE.turnOffs.push(TU.first - TU.want);        // TUNE TURNS / FIX OVERSHOOT use the first stop
+    if (LIVE.turnOffs.length > 5) LIVE.turnOffs.shift();
+  }
+  if (p[0] === "TURN" && p.length >= 3) { TU.want = +p[1]; TU.final = +p[2]; TU.saw = Math.round(+p[1]); }
+  if (/^Settings back to defaults/.test(ln)) { TU.vals = {}; TU.synced = false; }
+  if ((m = ln.match(/^RESULT (WALL|GYRO) .* (\S+)$/))) {
+    const why = m[2], at = why.match(/^wall@([\d.]+)cm/);
+    $("#tu-brakeres").innerHTML = at
+      ? `Stopped <b>${(+at[1]).toFixed(1)} cm</b> from the wall (brake at ${tuFmt(tuDef(20), tuVal(20))} cm). ${+at[1] < 3 ? "Too close: brake earlier or harder." : "Good. Closer = brake later or softer."}`
+      : `Test ended: ${why}`;
+  }
+  if (activeTab === "tune") renderTune();
+  return false;
+}
+function tuLoadAll() { if (bleSend("u\n")) { tx("u"); TU.synced = false; renderTune(); } }
+$("#tu-load").onclick = () => { if (!LIVE.char) { toast("Connect first"); return; } tuLoadAll(); };
+$("#tu-defaults").onclick = () => {
+  if (!LIVE.char) { toast("Connect first"); return; }
+  if (!confirm("Put every setting back to the sketch defaults? (The HOME/SCHOOL choice stays.)")) return;
+  if (bleSend("u0\n")) { tx("u0"); TU.vals = {}; TU.synced = false; renderTune(); }
+};
+$$("#tu-maze .btn").forEach(b => b.onclick = () => {
+  if (!LIVE.char) { toast("Connect first"); return; }
+  TU.maze = +b.dataset.maze; TU.synced = false;
+  TUNE_DEFS.filter(d => Array.isArray(d.d)).forEach(d => delete TU.vals[d.id]);
+  if (bleSend("n" + TU.maze + "\n")) tx("n" + TU.maze);   // the robot answers with the whole list
+  renderTune();
+  toast(TU.maze ? "SCHOOL maze (wood)" : "HOME maze (paper)");
+});
+$$("#tu-brake .btn").forEach(b => b.onclick = () => {
+  const [pwr, ms] = b.dataset.brake.split(",").map(Number);
+  tuSend(13, pwr); setTimeout(() => tuSend(14, ms), 200);
+  showTuneRow(13, pwr, true); showTuneRow(14, ms, true);
+  $$("#tu-brake .btn").forEach(x => x.classList.toggle("on", x === b));
+});
+$$("#t-tune [data-run]").forEach(b => b.onclick = () => {
+  const k = b.dataset.run;
+  if (!bleSend(k)) { toast("Connect first"); return; }
+  tx(k);
+  if ("ltb".includes(k)) {
+    LIVE.lastTurn = TEST_NAMES[k]; LIVE.testing = "turn";
+    TU.want = k === "b" ? 180 : 90; TU.saw = TU.want; TU.first = TU.final = null;
+  } else { LIVE.pts = []; LIVE.testing = k === "1" ? "wall" : "gyro"; $("#tu-brakeres").textContent = "driving to the wall…"; }
+  renderTune();
+});
+$$("#t-tune [data-saw]").forEach(b => b.onclick = () => { TU.saw = clamp(TU.saw + +b.dataset.saw, 10, 270); renderTune(); });
+$("#tu-fixgyro").onclick = () => {
+  if (!LIVE.char) { toast("Connect first"); return; }
+  if (TU.final == null) { toast("Do a test turn first"); return; }
+  if (bleSend("h" + TU.saw + "\n")) {
+    tx("h" + TU.saw);
+    addResult("GYRO FIX", `gyro said ${TU.final.toFixed(1)}°, you saw ${TU.saw}°`, 0, Math.abs(TU.saw - TU.final) <= 2 ? "good" : "ok", "sent");
+    toast(`Gyro fixed: saw ${TU.saw}°`);
+  }
+};
+$("#tu-fixearly").onclick = () => $("#h-tune").onclick();
+renderTune();
+
+/* ================= FEEDBACK tab: tests -> graphs -> a summary card to photograph ================= */
+// The robot only sends numbers (D / M / C / J / TURN / RESULT lines). All the working-out happens here.
+// key: [what the app sends, title, setting ids printed on the card]
+const FB_TESTS = {
+  wall:   ["1",  "STRAIGHT · WALLS",     [1, 2, 3, 4, 6, 22]],
+  gyro:   ["2",  "STRAIGHT · GYRO",      [5, 4, 6, 22]],
+  left:   ["l",  "LEFT 90°",             [8, 9, 10, 11, 12]],
+  right:  ["t",  "RIGHT 90°",            [8, 9, 10, 11, 12]],
+  u180:   ["b",  "TURN 180°",            [8, 9, 10, 11, 12]],
+  brake:  ["2",  "BRAKE AT A WALL",      [21, 20, 7, 13, 14, 17]],
+  maze:   ["y",  "HOME MAZE RUN",        [1, 2, 3, 5, 6, 15, 16, 22]],
+  dist:   ["r",  "DISTANCE · TAPE",      [6]],
+  survey: ["1",  "SENSOR SURVEY",        [17, 18, 19]],
+  still:  ["i",  "SIT STILL",            [12]],
+  motor:  ["p",  "MOTOR CHECK",          [7, 9, 22]],
+  sqL:    ["q0", "SQUARE · 4 LEFTS",     [11, 12]],
+  sqR:    ["q1", "SQUARE · 4 RIGHTS",    [11, 12]],
+  offc:   ["1",  "OFF-CENTRE START",     [1, 2, 3]],
+  junc:   ["e",  "JUNCTION STOP",        [15, 16, 18]],
+  colour: ["o",  "COLOUR SENSOR",        []],
+};
+// what each test needs from you before it starts (shown under the graph)
+const FB_HOW = {
+  wall: "Straight corridor 4+ cells long, walls both sides, front wall at the end. Robot in the middle, pointing down it.",
+  gyro: "Open floor, front wall 1-2 m away. Robot pointing straight at it.",
+  left: "Anywhere flat. Mark where it points (tape on the floor). Watch the real angle.",
+  right: "Anywhere flat. Mark where it points (tape on the floor). Watch the real angle.",
+  u180: "Anywhere flat. Mark where it points. It should end facing straight back.",
+  brake: "Open floor, pointing at a wall 50-100 cm away. It drives, slows and brakes.",
+  maze: "Put it at the start of the home maze. It loops (practice mode) until you tap STOP.",
+  dist: "Mark the floor at the front wheel, run it, then measure how far it went with a tape measure.",
+  survey: "Long straight corridor of YOUR maze. It drives down it and records every wall reading.",
+  still: "Do not touch it for 20 s. Shows gyro drift and sonar noise.",
+  motor: "Open floor, room to roll 30 cm and to spin. Finds the slowest power that moves each wheel.",
+  sqL: "Mark where it points. It turns left 4 times: should end exactly where it started.",
+  sqR: "Mark where it points. It turns right 4 times: should end exactly where it started.",
+  offc: "Corridor with walls both sides. Start it about 3 cm off the middle. Watch how it comes back.",
+  junc: "Put it 1 cell before a side opening. It should stop in the MIDDLE of the junction cell.",
+  colour: "Put it on the GREEN pad, then RED, then plain floor. Run once on each.",
+};
+const FB_FROM_TEST = { WALL: "wall", GYRO: "gyro", DIST: "dist", STILL: "still", MOTOR: "motor", JUNC: "junc", COLOUR: "colour", SQUARE: "sqL" };
+const FB = { pending: null, cur: null, view: null, hist: [], runGraph: false, ppcm: null, askFor: null };
+try { const s = JSON.parse(localStorage.getItem("mazebot-fb") || "{}"); FB.hist = s.hist || []; FB.ppcm = s.ppcm || null; FB.runGraph = !!s.runGraph; } catch (e) {}
+FB.view = FB.hist[0] || null;
+function fbSave() {
+  for (let keep = 12; keep >= 0; keep -= 4) {       // phone storage full: keep fewer old tests
+    try { localStorage.setItem("mazebot-fb", JSON.stringify({ hist: FB.hist.slice(0, keep), ppcm: FB.ppcm, runGraph: FB.runGraph })); return; } catch (e) {}
+  }
+}
+
+// a new test started: fresh record, remember the settings it used
+function fbStart(kind) {
+  const ids = FB_TESTS[kind][2], set = {};
+  ids.forEach(id => set[id] = +tuVal(id));
+  FB.cur = { kind, t: Date.now(), D: [], M: [], C: [], J: [], res: null, turn: null, first: null, set, user: null, done: false, a: null };
+  FB.view = FB.cur;
+  fbRender();
+}
+function fbFinish() {
+  const c = FB.cur; if (!c) return;
+  if (!c.done) { c.done = true; FB.hist.unshift(c); FB.hist = FB.hist.slice(0, 12); }
+  c.a = fbAnalyse(c);
+  LIVE.testing = null;
+  fbSave(); fbRender();
+  if (activeTab !== "feedback") toast(`${FB_TESTS[c.kind][1]}: ${c.a.verdictTxt}`);
+}
+let fbRAF = 0;
+function fbDirty() { if (activeTab === "feedback" && !fbRAF) fbRAF = requestAnimationFrame(() => { fbRAF = 0; fbRender(); }); }
+
+// robot lines for this tab. true = don't print it in the LOG (graph data comes 10 times a second)
+function fbLine(ln, p) {
+  let m;
+  if ((m = ln.match(/^TEST (\w+)/))) {
+    let kind = FB.pending || FB_FROM_TEST[m[1]];
+    if (m[1] === "TURN" && !FB.pending) kind = { "RIGHT 90": "right", "TURN 180": "u180" }[LIVE.lastTurn] || "left";
+    FB.pending = null;
+    if (kind) fbStart(kind);
+    return false;
+  }
+  if (/^(PRACTICE GO|GO!)/.test(ln)) {
+    if (FB.pending === "maze" || FB.runGraph) fbStart("maze");
+    FB.pending = null;
+    return false;
+  }
+  const c = FB.cur;
+  if (p[0] === "D" && p.length >= 15) {             // D ms wallErr P I D enc headErr motorL motorR left front right heading walls
+    const r = p.slice(1, 15).map(Number);
+    if (c && !c.done && c.D.length < 3000) c.D.push(r);
+    if (LIVE.testing === "wall") { LIVE.pts.push(r[1]); if (LIVE.pts.length > 400) LIVE.pts.shift(); }
+    if (LIVE.testing === "gyro") { LIVE.pts.push(r[6]); if (LIVE.pts.length > 400) LIVE.pts.shift(); }
+    fbDirty();
+    return true;
+  }
+  if (!c) return false;
+  if (p[0] === "M" && p.length >= 5) { if (!c.done) c.M.push(p.slice(1, 5).map(Number)); fbDirty(); return true; }
+  if (p[0] === "C" && p.length >= 6) { if (!c.done) c.C.push([+p[1], +p[2], +p[3], +p[4], p[5]]); fbDirty(); return true; }
+  if (p[0] === "J" && p.length >= 4) {              // J pulses LSR choice: mark it on the maze-run graph
+    if (!c.done) c.J.push([c.D.length ? c.D[c.D.length - 1][0] : 0, +p[1], p[2], p[3]]);
+    return false;
+  }
+  if ((m = ln.match(/^first stop (-?[\d.]+)/))) { c.first = +m[1]; if (c.done) fbFinish(); return false; }   // comes just after TURN
+  if (c.done) return false;
+  if (p[0] === "TURN" && p.length >= 7) { c.turn = p.slice(1, 7).map(Number); fbFinish(); }
+  else if (p[0] === "RESULT") { c.res = p.slice(1); fbFinish(); }
+  else if (c.kind === "maze" && /^(Stopped|EMERGENCY STOP|PARKED)/.test(ln)) fbFinish();
+  return false;
+}
+
+/* ---- working out the numbers ---- */
+const fbMean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+const fbRms = a => Math.sqrt(fbMean(a.map(v => v * v)));
+const fbSd = a => { const mm = fbMean(a); return Math.sqrt(fbMean(a.map(v => (v - mm) * (v - mm)))); };
+function fbCross(a, dead) {                         // how many times it swings across the middle
+  let n = 0, s = 0;
+  for (const v of a) { if (Math.abs(v) < dead) continue; const g = Math.sign(v); if (s && g !== s) n++; s = g; }
+  return n;
+}
+const fbGrade = (v, good, ok) => v <= good ? "good" : v <= ok ? "ok" : "bad";
+const fbSign = v => (v >= 0 ? "+" : "") ;
+const CELL_CM = 22.86;                              // 9 inch maze cell
+
+function fbAnalyse(c) {
+  const a = { verdict: "info", stats: [], hints: [], fix: null, ask: null };
+  const sv = id => +tuVal(id);
+  const fixTo = (list, hint) => {                   // list = [[setting id, new value], ...]
+    const parts = [], cmds = [];
+    list.forEach(([id, v]) => {
+      const d = tuDef(id); v = +clamp(+v, d.min, d.max).toFixed(d.step >= 1 ? 0 : 3);
+      parts.push(`${d.n} ${tuFmt(d, sv(id))} → ${tuFmt(d, v)}`); cmds.push(`u${id} ${v}`);
+    });
+    a.fix = { txt: parts.join(" · "), cmds };
+    if (hint) a.hints.push(hint);
+  };
+  const by = (id, delta, hint) => fixTo([[id, sv(id) + delta]], hint);
+  const D = c.D, res = c.res || [];
+  const span = rows => rows.length > 1 ? (rows[rows.length - 1][0] - rows[0][0]) / 1000 : 0;
+
+  switch (c.kind) {
+    case "wall": case "maze": {
+      const W = D.filter(r => r[13]), e = W.map(r => r[1]), secs = span(W);
+      const R = fbRms(e), M = fbMean(e), cps = secs > 0 ? fbCross(e, 0.3) / secs : 0, worst = Math.max(0, ...e.map(Math.abs));
+      let close = 0;
+      if (c.kind === "maze") {
+        let was = false;               // times a side sonar read under 2 cm
+        D.forEach(r => { const near = Math.min(r[9], r[11]) < 2; if (near && !was) close++; was = near; });
+        a.stats = [["TIME", span(D).toFixed(1) + " s"], ["JUNCTIONS", String(c.J.length)], ["WALL RMS", R.toFixed(2) + " cm"], ["CLOSE CALLS", String(close)]];
+        if (D.length < 10) { a.verdict = "bad"; a.hints.push("No graph data came in. Is GRAPH MAZE RUNS on?"); break; }
+        a.verdict = close > 0 ? "bad" : fbGrade(R, 1.0, 2.0);
+        if (close > 0) a.hints.push(`It nearly touched a wall ${close} time${close > 1 ? "s" : ""}. A side sonar read under 2 cm.`);
+      } else {
+        a.stats = [["RMS ERROR", R.toFixed(2) + " cm"], ["WORST", worst.toFixed(1) + " cm"], ["LEAN", fbSign(M) + M.toFixed(2) + " cm"], ["SWINGS / s", cps.toFixed(1)]];
+        if (W.length < 8) { a.verdict = "bad"; a.hints.push("Hardly any wall data. Start it in a straight corridor with walls on BOTH sides."); break; }
+        a.verdict = fbGrade(R, 0.8, 1.6);
+      }
+      if (cps > 1.2 && R > 0.6) by(3, 0.5, "It wobbles side to side. Calm it: Kd up 0.5 (or Kp down 0.5).");
+      else if (Math.abs(M) > 0.6 && cps < 0.8) by(2, 0.3, `It rides closer to the ${M > 0 ? "RIGHT" : "LEFT"} wall the whole way. Ki up 0.3 fixes a steady lean.`);
+      else if (R > 0.8) by(1, 0.5, "It drifts off and comes back slowly. Kp up 0.5.");
+      else if (c.kind === "wall") by(6, 10, "Straight and centred. Next: SPEED up 10 and run it again.");
+      else if (close) by(6, -10, "Slow it down until it stops touching: SPEED down 10.");
+      break;
+    }
+    case "offc": {
+      const W = D.filter(r => r[13]), e = W.map(r => r[1]);
+      if (W.length < 8) { a.verdict = "bad"; a.stats = [["POINTS", String(W.length)]]; a.hints.push("Hardly any wall data. It needs walls on both sides."); break; }
+      const e0 = e[0], s0 = Math.sign(e0) || 1;
+      let iIn = e.findIndex(v => Math.abs(v) < 0.5);
+      const tIn = iIn < 0 ? null : (W[iIn][0] - W[0][0]) / 1000;
+      const over = iIn < 0 ? 0 : Math.max(0, ...e.slice(iIn).map(v => -s0 * v));
+      const after = iIn < 0 ? e : e.slice(iIn);
+      a.stats = [["START", Math.abs(e0).toFixed(1) + " cm off"], ["BACK IN", tIn == null ? "never" : tIn.toFixed(2) + " s"], ["OVERSHOOT", over.toFixed(1) + " cm"], ["RMS AFTER", fbRms(after).toFixed(2) + " cm"]];
+      a.verdict = tIn != null && tIn <= 1.2 && over <= 0.8 ? "good" : tIn != null && tIn <= 2.5 && over <= 1.5 ? "ok" : "bad";
+      if (Math.abs(e0) < 1.5) a.hints.push("It started almost centred. Put it about 3 cm off the middle so the test means something.");
+      if (tIn == null || tIn > 1.5) by(1, 0.5, "Too slow getting back to the middle. Kp up 0.5.");
+      else if (over > 1) by(3, 0.5, "It shoots past the middle. Kd up 0.5.");
+      else a.hints.push("Comes back quickly without shooting past. Good Kp / Kd.");
+      break;
+    }
+    case "gyro": {
+      const e = D.map(r => r[6]), secs = span(D), R = fbRms(e), M = fbMean(e), cps = secs > 0 ? fbCross(e, 0.5) / secs : 0;
+      const L = +res[3] || 0, Rp = +res[4] || 0, bal = L + Rp > 0 ? (L - Rp) / Math.max(L, Rp) * 100 : 0;
+      a.stats = [["RMS HEADING", R.toFixed(1) + "°"], ["LEAN", fbSign(M) + M.toFixed(1) + "°"], ["WHEELS L−R", fbSign(bal) + bal.toFixed(0) + "%"], ["SWINGS / s", cps.toFixed(1)]];
+      if (D.length < 5) { a.verdict = "bad"; a.hints.push("No graph data came in."); break; }
+      a.verdict = fbGrade(R, 1.0, 2.5);
+      if (cps > 1.2 && R > 0.8) by(5, -1, "It snakes left-right. GYRO down 1.");
+      else if (Math.abs(M) > 1) by(5, 1, `It keeps pointing ${M > 0 ? "RIGHT" : "LEFT"} of straight. GYRO up 1 (or use the VEERS buttons).`);
+      else a.hints.push("Holds its heading. If it still drifts sideways by eye, use the VEERS buttons.");
+      if (Math.abs(bal) > 6) a.hints.push(`The ${bal > 0 ? "LEFT" : "RIGHT"} wheel turned ${Math.abs(bal).toFixed(0)}% more. Fine if it still went straight.`);
+      break;
+    }
+    case "brake": {
+      const why = res[5] || "", at = why.match(/^wall@([\d.]+)cm/), target = sv(17), top = Math.max(0, ...D.map(r => (r[7] + r[8]) / 2));
+      if (!at) { a.verdict = "bad"; a.stats = [["ENDED", why || "?"]]; a.hints.push("It never reached a wall. Point it at a wall 50-100 cm away."); break; }
+      const fin = +at[1], off = fin - target;
+      a.stats = [["STOPPED AT", fin.toFixed(1) + " cm"], ["TARGET", target.toFixed(1) + " cm"], ["BRAKE AT", sv(20).toFixed(1) + " cm"], ["TOP POWER", top.toFixed(0)]];
+      a.verdict = fbGrade(Math.abs(off), 1.5, 3);
+      a.hints.push("Target = the CENTER distance, so after a stop it sits in the middle of the cell.");
+      if (off < -1.5) by(20, -off, `Stops ${(-off).toFixed(1)} cm too close. Start braking earlier: BRAKE AT up.`);
+      else if (off > 1.5) by(20, -off, `Stops ${off.toFixed(1)} cm too early. Brake later: BRAKE AT down.`);
+      else a.hints.push("Stops in the right place.");
+      break;
+    }
+    case "left": case "right": case "u180": {
+      const want = c.kind === "u180" ? 180 : 90, T = c.turn || [want, 0, 0, 0, 0, 0];
+      const over = c.first != null ? c.first - want : null, lp = Math.abs(T[4]), rp = Math.abs(T[5]);
+      const slip = lp + rp > 0 ? Math.abs(lp - rp) / Math.max(lp, rp) * 100 : 0;
+      a.stats = [["FIRST STOP", c.first != null ? c.first.toFixed(1) + "°" : "--"], ["FINAL (GYRO)", (+T[1]).toFixed(1) + "°"], ["TIME", (T[2] / 1000).toFixed(2) + " s"], ["WHEELS L/R", `${lp}/${rp}`]];
+      if (c.user != null) a.stats[1] = ["YOU SAW", c.user + "°"];
+      a.verdict = over == null ? fbGrade(Math.abs(T[1] - want), 2, 5) : fbGrade(Math.abs(over), 3, 8);
+      if (c.user != null) {
+        a.fix = { txt: `GYRO SCALE: gyro said ${(+T[1]).toFixed(1)}°, real ${c.user}°`, cmds: [`h${c.user}`] };
+        a.hints.push("Tap APPLY FIX to correct the gyro scale, then run the turn again.");
+        if (over != null && Math.abs(over) > 3) a.hints.push(`The first stop was ${Math.abs(over).toFixed(1)}° ${over > 0 ? "past" : "short"}: after the scale fix, run it again and it will suggest TURN EARLY.`);
+        if (Math.abs(c.user - want) > 5) a.verdict = "bad";
+      } else if (over != null && over > 3) by(11, over, `First stop went ${over.toFixed(1)}° past. TURN EARLY up by that much.`);
+      else if (over != null && over < -3) by(11, over, `First stop was ${(-over).toFixed(1)}° short. TURN EARLY down.`);
+      else a.hints.push("The gyro says it stopped on target. Check it by eye and type what you SAW.");
+      if (T[2] > 1500 * want / 90) a.hints.push(`Slow turn (${(T[2] / 1000).toFixed(1)} s). SPIN SLOW up 10 if it crawls at the end.`);
+      if (slip > 20) a.hints.push(`One wheel moved ${slip.toFixed(0)}% more: it isn't spinning on the spot. MOTOR CHECK shows which motor is weak.`);
+      if (T[3] > 0) a.hints.push(`${T[3]} I2C glitch${T[3] > 1 ? "es" : ""}: motor noise reached the gyro wires.`);
+      a.ask = "saw";
+      break;
+    }
+    case "sqL": case "sqR": {
+      const said = Math.abs(+res[1] || 0);
+      a.stats = [["GYRO SAID", said.toFixed(1) + "°"], ["SHOULD BE", "360°"], ["YOU SAW", c.user == null ? "--" : (360 + c.user) + "°"], ["OFF", c.user == null ? "--" : fbSign(c.user) + c.user + "°"]];
+      a.ask = "square";
+      if (c.user == null) { a.hints.push("Type how far past the start it ended (− if it stopped short)."); break; }
+      a.verdict = fbGrade(Math.abs(c.user), 3, 8);
+      a.fix = { txt: `GYRO SCALE from a 360°: real ${360 + c.user}°`, cmds: [`h${360 + c.user}`] };
+      a.hints.push(Math.abs(c.user) <= 3 ? "Within 3° after a full square. The gyro scale is good." : "Tap APPLY FIX: 4 turns show scale errors 4 times bigger than one turn.");
+      break;
+    }
+    case "still": {
+      const drift = +res[1] || 0, ms = +res[2] || 20000, perMin = drift / (ms / 60000);
+      const noise = i => fbSd(D.map(r => r[i]).filter(v => v < 999));
+      const nL = noise(9), nF = noise(10), nR = noise(11);
+      a.stats = [["DRIFT", fbSign(perMin) + perMin.toFixed(2) + "°/min"], ["NOISE LEFT", nL.toFixed(2) + " cm"], ["NOISE FRONT", nF.toFixed(2) + " cm"], ["NOISE RIGHT", nR.toFixed(2) + " cm"]];
+      a.verdict = fbGrade(Math.abs(perMin), 1, 3);
+      if (a.verdict === "good" && Math.max(nL, nF, nR) > 1) a.verdict = "ok";   // noisy sonar
+      if (Math.abs(perMin) > 1) { a.fix = { txt: "RECAL gyro (robot must sit still)", cmds: ["z"] }; a.hints.push("The gyro creeps. APPLY FIX re-measures its zero. Don't touch the robot for 2 s."); }
+      else a.hints.push("Gyro holds still. Drift under 1°/min is fine for a maze run.");
+      [["LEFT", nL], ["FRONT", nF], ["RIGHT", nR]].forEach(([n, v]) => { if (v > 0.5) a.hints.push(`${n} sonar jumps ${v.toFixed(1)} cm. Check its echo wire, or something near it is moving.`); });
+      break;
+    }
+    case "motor": {
+      const M = c.M, part = p => M.filter(m => m[0] === p);
+      const start = (rows, i) => { const r = rows.find(m => m[i] > 2); return r ? r[1] : null; };
+      const f = part(0), s = part(1);
+      const fl = start(f, 2), fr = start(f, 3), sl = start(s, 2), sr = start(s, 3);
+      const last = f.slice(-3), dl = last.reduce((t, m) => t + m[2], 0), dr = last.reduce((t, m) => t + m[3], 0);
+      const bal = dl + dr > 0 ? (dl - dr) / ((dl + dr) / 2) * 100 : 0, pwm = last.length ? last[last.length - 1][1] : 0;
+      const sh = v => v == null ? "none" : String(v);
+      a.stats = [["FWD STARTS L/R", `${sh(fl)}/${sh(fr)}`], ["SPIN STARTS L/R", `${sh(sl)}/${sh(sr)}`], ["FASTER WHEEL", Math.abs(bal) < 3 ? "even" : (bal > 0 ? "LEFT +" : "RIGHT +") + Math.abs(bal).toFixed(0) + "%"], ["AT POWER", String(pwm)]];
+      if (fl == null || fr == null) { a.verdict = "bad"; a.hints.push("A wheel never moved. Battery low, or a motor / encoder wire is loose."); break; }
+      const r5 = v => Math.round(v / 5) * 5, list = [[7, r5(Math.max(fl, fr) + 20)]];
+      if (sl != null && sr != null) list.push([9, r5(Math.max(sl, sr) + 20)]);
+      let hint = `Slowest power that moves both wheels: ${Math.max(fl, fr)} driving${sl != null && sr != null ? ", " + Math.max(sl, sr) + " spinning" : ""}. CRAWL / SPIN SLOW = that + 20 so it never stalls.`;
+      if (Math.abs(bal) > 8) {
+        list.push([22, sv(22) + clamp(Math.round(pwm * (dl - dr) / (dl + dr)), -10, 10)]);   // max 10 per test
+        hint += ` The ${bal > 0 ? "LEFT" : "RIGHT"} wheel is faster, so TRIM moves power to the other one.`;
+      }
+      fixTo(list, hint);
+      a.verdict = Math.abs(fl - fr) <= 15 && Math.abs(bal) <= 8 ? "good" : "ok";
+      if (Math.abs(fl - fr) > 15) a.hints.push(`The ${fl > fr ? "LEFT" : "RIGHT"} motor needs ${Math.abs(fl - fr)} more power to start: it is the weaker one.`);
+      break;
+    }
+    case "dist": {
+      const L = +res[1] || 0, R = +res[2] || 0, avg = (L + R) / 2, ms = +res[3] || 0;
+      a.stats = [["PULSES L/R", `${L}/${R}`], ["DROVE FOR", (ms / 1000).toFixed(2) + " s"], ["TAPE", c.user == null ? "--" : c.user + " cm"], ["PULSES / CM", c.user ? (avg / c.user).toFixed(2) : FB.ppcm ? FB.ppcm.toFixed(2) + " (old)" : "--"]];
+      a.ask = "tape";
+      if (c.user) {
+        a.verdict = "good";
+        a.hints.push(`1 maze cell (${CELL_CM} cm) = ${Math.round(avg / c.user * CELL_CM)} pulses. The PRACTICE map uses this to place junctions.`);
+      } else a.hints.push("Measure from your floor mark to the same wheel with a tape, type the cm, tap OK.");
+      if (avg > 0 && Math.abs(L - R) / avg > 0.05) a.hints.push(`The wheels counted ${Math.abs(L - R)} pulses apart (${(Math.abs(L - R) / avg * 100).toFixed(0)}%). Worth a MOTOR CHECK.`);
+      break;
+    }
+    case "junc": {
+      const found = +res[1] === 1, pulses = +res[2] || 0, adv = sv(15), cm = FB.ppcm ? pulses / FB.ppcm : null;
+      a.stats = [["FOUND OPENING", found ? "yes" : "no"], ["ADVANCE", adv + " ms"], ["ROLLED IN", cm == null ? pulses + " pulses" : cm.toFixed(1) + " cm"], ["YOU SAW", c.user == null ? "--" : fbSign(c.user) + c.user + " cm"]];
+      if (!found) { a.verdict = "bad"; a.hints.push("It never saw a side opening. Start it 1 cell before one, walls on both sides until then."); break; }
+      a.ask = "junc";
+      if (c.user == null) { a.hints.push("Look at the wheels: are they in the middle of the junction cell? Type how many cm PAST the middle (− = short)."); break; }
+      a.verdict = fbGrade(Math.abs(c.user), 1, 2.5);
+      if (Math.abs(c.user) <= 1) { a.hints.push("Stops in the middle. Good ADVANCE."); break; }
+      if (!cm || adv <= 0) { a.hints.push("Do the DISTANCE test first (the app needs pulses per cm to work this out)."); break; }
+      by(15, -c.user / (cm / adv), `It stopped ${Math.abs(c.user)} cm ${c.user > 0 ? "past" : "short of"} the middle. ADVANCE ${c.user > 0 ? "down" : "up"}.`);
+      break;
+    }
+    case "survey": {
+      const W = D.filter(r => r[9] < 40 && r[11] < 40);
+      if (W.length < 8) { a.verdict = "bad"; a.stats = [["POINTS", String(W.length)]]; a.hints.push("Hardly saw two walls. Use a straight corridor with walls on both sides."); break; }
+      const sides = W.flatMap(r => [r[9], r[11]]), centre = fbMean(W.map(r => (r[9] + r[11]) / 2));
+      const lo = Math.min(...sides), hi = Math.max(...sides), wall = Math.max(hi + 4, centre + 5);
+      a.stats = [["CENTRE", centre.toFixed(1) + " cm"], ["SIDE MIN", lo.toFixed(1) + " cm"], ["SIDE MAX", hi.toFixed(1) + " cm"], ["READINGS", String(W.length)]];
+      a.verdict = fbGrade(hi - lo, 3, 6);
+      fixTo([[17, centre], [18, wall], [19, wall + 1]], `In your corridor left + right add up to about ${(centre * 2).toFixed(1)} cm, so the middle is ${centre.toFixed(1)} cm from each wall. WALL = the farthest side reading + 4 cm safety, so a wobbly paper wall never looks like an opening.`);
+      if (hi - lo > 6) a.hints.push("Side readings vary a lot: the robot wobbled or a wall is bent. Run it twice.");
+      break;
+    }
+    case "colour": {
+      const Cc = c.C, count = {};
+      Cc.forEach(r => count[r[4]] = (count[r[4]] || 0) + 1);
+      const top = Object.entries(count).sort((x, y) => y[1] - x[1])[0] || ["none", 0];
+      const avg = i => fbMean(Cc.map(r => r[i])).toFixed(0);
+      a.stats = [["SAYS", `${top[0]} ${top[1]}/${Cc.length}`], ["RED", avg(0)], ["GREEN", avg(1)], ["BLUE", avg(2)]];
+      if (!Cc.length) { a.verdict = "bad"; a.hints.push("Colour sensor not found on the robot (check SDA A4 / SCL A5)."); break; }
+      a.verdict = top[1] === Cc.length ? "good" : "ok";
+      a.hints.push("R = red pad, G = green pad, N = plain floor. All 10 should say the same thing on each surface.");
+      break;
+    }
+  }
+  a.verdictTxt = { good: "GOOD", ok: "OK", bad: "NEEDS WORK", info: "WAITING ON YOU" }[a.verdict];
+  return a;
+}
+
+/* ---- drawing: graphs (live and on the card) ---- */
+function fbNice(lo, hi, n) {
+  const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p;
+  const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p, out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+function fbPlot(x, X, Y, W, H, pan) {
+  const o = pan.o, ser = pan.series;
+  const vals = ser.flatMap(s => s.pts.map(q => q[1])).filter(Number.isFinite).concat((o.lines || []).map(l => l[0]));
+  let lo = o.ymin != null ? o.ymin : Math.min(0, ...vals), hi = o.ymax != null ? o.ymax : Math.max(0, ...vals);
+  if (!Number.isFinite(lo)) lo = 0; if (!Number.isFinite(hi)) hi = 1;
+  const minSpan = o.minSpan || 1;
+  if (hi - lo < minSpan) { const mid = (hi + lo) / 2; lo = o.ymin != null ? lo : mid - minSpan / 2; hi = lo + minSpan; }
+  const padY = (hi - lo) * 0.08; if (o.ymin == null) lo -= padY; hi += padY;
+  const x0 = o.xmin || 0, x1 = Math.max(o.xmax || 1, x0 + 1e-6);
+  const gx = X + 34, gy = Y + 15, gw = W - 38, gh = H - 30;
+  const sx = t => gx + (t - x0) / (x1 - x0) * gw, sy = v => gy + (1 - (v - lo) / (hi - lo)) * gh;
+  x.fillStyle = "#07090b"; x.fillRect(gx, gy, gw, gh);
+  x.font = "600 10px JetBrains Mono, monospace"; x.textBaseline = "top"; x.textAlign = "left"; x.fillStyle = C.dim;
+  x.fillText(pan.title, X, Y);
+  let lx = X + W;                                   // legend, right to left
+  x.textAlign = "right";
+  ser.slice().reverse().forEach(s => { if (!s.label) return; x.fillStyle = s.color; x.fillText(s.label, lx, Y); lx -= x.measureText(s.label).width + 10; });
+  x.font = "9px JetBrains Mono, monospace"; x.textBaseline = "middle"; x.textAlign = "right";
+  fbNice(lo, hi, 4).forEach(t => {
+    x.strokeStyle = t === 0 ? "#3a414b" : "#1a1f25"; x.lineWidth = 1; x.beginPath(); x.moveTo(gx, sy(t)); x.lineTo(gx + gw, sy(t)); x.stroke();
+    x.fillStyle = C.dim; x.fillText(String(+t.toFixed(2)), gx - 4, sy(t));
+  });
+  x.textAlign = "center"; x.textBaseline = "top";
+  fbNice(x0, x1, 5).forEach(t => { if (t < x0 || t > x1) return; x.fillStyle = C.dim; x.fillText(+t.toFixed(2) + (t === fbNice(x0, x1, 5).slice(-1)[0] ? " " + (o.xunit || "s") : ""), sx(t), gy + gh + 3); });
+  x.save(); x.beginPath(); x.rect(gx, gy, gw, gh); x.clip();
+  (o.vlines || []).forEach(t => { x.strokeStyle = "rgba(255,200,61,.35)"; x.setLineDash([2, 3]); x.beginPath(); x.moveTo(sx(t), gy); x.lineTo(sx(t), gy + gh); x.stroke(); });
+  (o.lines || []).forEach(([v, col, lab]) => {
+    x.strokeStyle = col; x.setLineDash([5, 4]); x.lineWidth = 1; x.beginPath(); x.moveTo(gx, sy(v)); x.lineTo(gx + gw, sy(v)); x.stroke();
+    if (lab) { x.setLineDash([]); x.fillStyle = col; x.textAlign = "left"; x.textBaseline = "bottom"; x.fillText(lab, gx + 3, sy(v) - 1); }
+  });
+  x.setLineDash([]);
+  ser.forEach(s => {
+    x.strokeStyle = s.color; x.lineWidth = s.w || 1.6; x.lineJoin = "round"; x.beginPath();
+    let pen = false;
+    s.pts.forEach(([t, v]) => { if (!Number.isFinite(v)) { pen = false; return; } pen ? x.lineTo(sx(t), sy(v)) : x.moveTo(sx(t), sy(v)); pen = true; });
+    x.stroke();
+    if (s.dots) s.pts.forEach(([t, v]) => { if (Number.isFinite(v)) { x.fillStyle = s.color; x.beginPath(); x.arc(sx(t), sy(v), 2.2, 0, 7); x.fill(); } });
+  });
+  x.restore();
+}
+function fbPanels(c) {
+  const D = c.D, t0 = D.length ? D[0][0] : 0, T = r => (r[0] - t0) / 1000, h0 = D.length ? D[0][12] : 0;
+  const S = (i, color, label, f) => ({ color, label, pts: D.map(r => [T(r), f ? f(r) : r[i]]) });
+  const far = i => r => r[i] >= 999 ? NaN : r[i];
+  const xmax = Math.max(1, D.length ? T(D[D.length - 1]) : 1), set = id => c.set[id] != null ? c.set[id] : +tuVal(id);
+  const jl = c.J.map(j => (j[0] - t0) / 1000);
+  const motors = { title: "Motor power", series: [S(7, C.blue, "LEFT"), S(8, C.green, "RIGHT")], o: { xmax, vlines: jl, lines: [[0, "#3a414b"]] } };
+  switch (c.kind) {
+    case "wall": case "offc": return [
+      { title: "Wall error cm (+ = nearer RIGHT wall)", series: [S(1, C.orange, "error", r => r[13] ? r[1] : NaN)], o: { xmax, minSpan: 2, lines: [[0, "#3a414b"]] } },
+      { title: "PID pieces (steering)", series: [S(2, C.orange, "P"), S(3, C.blue, "I"), S(4, C.purple, "D"), S(5, C.green, "WHL")], o: { xmax, minSpan: 10 } }];
+    case "maze": return [
+      { title: "Wall cm · heading ° (dashes = junctions)", series: [S(1, C.orange, "wall", r => r[13] ? r[1] : NaN), S(6, C.yellow, "gyro", r => r[13] ? NaN : r[6])], o: { xmax, minSpan: 2, vlines: jl, lines: [[0, "#3a414b"]] } },
+      motors];
+    case "gyro": case "dist": return [
+      { title: "Heading error ° (+ = points RIGHT)", series: [S(6, C.yellow, "error")], o: { xmax, minSpan: 2, lines: [[0, "#3a414b"]] } }, motors];
+    case "brake": return [
+      { title: "Front wall cm", series: [S(10, C.orange, "front", far(10))], o: { xmax, ymin: 0, lines: [[set(20), C.red, "brake at"], [set(17), C.green, "target"]] } }, motors];
+    case "left": case "right": case "u180": case "sqL": case "sqR": {
+      const sg = c.kind === "right" || c.kind === "sqR" ? -1 : 1, want = c.kind === "u180" ? 180 : 90;
+      const lines = c.kind[0] === "s" ? [1, 2, 3, 4].map(k => [sg * 90 * k, "#3a414b", k === 4 ? "360" : ""]) : [[sg * want, C.green, "target"]];
+      return [{ title: "Turned ° (left = +)", series: [S(12, C.orange, "gyro", r => r[12] - h0)], o: { xmax, lines } }, motors];
+    }
+    case "still": {
+      const avg = i => fbMean(D.map(r => r[i]).filter(v => v < 999)), aL = avg(9), aF = avg(10), aR = avg(11);
+      return [{ title: "Heading drift °", series: [S(12, C.yellow, "gyro", r => r[12] - h0)], o: { xmax, minSpan: 2, lines: [[0, "#3a414b"]] } },
+        { title: "Sonar wobble cm (from its average)", series: [S(9, C.blue, "L", r => r[9] < 999 ? r[9] - aL : NaN), S(10, C.orange, "F", r => r[10] < 999 ? r[10] - aF : NaN), S(11, C.green, "R", r => r[11] < 999 ? r[11] - aR : NaN)], o: { xmax, minSpan: 2, lines: [[0, "#3a414b"]] } }];
+    }
+    case "junc": return [
+      { title: "Side sonars cm", series: [S(9, C.blue, "LEFT", far(9)), S(11, C.green, "RIGHT", far(11))], o: { xmax, ymin: 0, ymax: 40, lines: [[set(18), C.red, "opening"]] } }, motors];
+    case "survey": return [
+      { title: "Side sonars cm", series: [S(9, C.blue, "LEFT", far(9)), S(11, C.green, "RIGHT", far(11))], o: { xmax, ymin: 0, lines: [[set(17), C.dim, "centre"], [set(18), C.red, "opening"]] } },
+      { title: "Front cm", series: [S(10, C.orange, "front", far(10))], o: { xmax, ymin: 0 } }];
+    case "motor": {
+      const M = c.M, part = p => M.filter(m => m[0] === p), xm = Math.max(60, ...M.map(m => m[1]));
+      const pan = (p, title) => ({ title, series: [{ color: C.blue, label: "LEFT", dots: true, pts: part(p).map(m => [m[1], m[2]]) }, { color: C.green, label: "RIGHT", dots: true, pts: part(p).map(m => [m[1], m[3]]) }], o: { xmin: 30, xmax: xm, ymin: 0, xunit: "pwr", lines: [[2, "#3a414b"]] } });
+      return [pan(0, "Driving · pulses per 150 ms"), pan(1, "Spinning · pulses per 150 ms")];
+    }
+    case "colour": {
+      const Cc = c.C, ser = (i, col, lab) => ({ color: col, label: lab, dots: true, pts: Cc.map((r, k) => [k + 1, r[i]]) });
+      return [{ title: "Colour sensor readings", series: [ser(0, C.red, "R"), ser(1, C.green, "G"), ser(2, C.blue, "B"), ser(3, C.dim, "CLEAR")], o: { xmin: 1, xmax: Math.max(2, Cc.length), ymin: 0, xunit: "#" } }];
+    }
+  }
+  return [];
+}
+function fbDrawGraph(x, X, Y, W, H, c) {
+  const pans = fbPanels(c), gap = 8;
+  if (!pans.length) return;
+  const h = (H - gap * (pans.length - 1)) / pans.length;
+  pans.forEach((p, i) => fbPlot(x, X, Y + i * (h + gap), W, h, p));
+}
+function fbWrap(x, text, X, Y, maxW, lh) {         // draws wrapped text, returns the next y
+  const words = text.split(" "); let ln = "";
+  for (const w of words) {
+    const t = ln ? ln + " " + w : w;
+    if (x.measureText(t).width > maxW && ln) { x.fillText(ln, X, Y); Y += lh; ln = w; } else ln = t;
+  }
+  if (ln) { x.fillText(ln, X, Y); Y += lh; }
+  return Y;
+}
+// the card: drawn at 500 x 625, scaled to the screen or to the saved picture
+function fbDrawCard(x, c) {
+  const Wd = 500, Ht = 625;
+  x.fillStyle = "#0b0d10"; x.fillRect(0, 0, Wd, Ht);
+  x.strokeStyle = C.orange; x.lineWidth = 2; x.strokeRect(1, 1, Wd - 2, Ht - 2);
+  x.textBaseline = "top"; x.textAlign = "left";
+  if (!c) {
+    x.font = "600 16px Chakra Petch, sans-serif"; x.fillStyle = C.dim;
+    x.fillText("Pick a test on the left.", 24, 280); x.fillText("Its summary card shows up here.", 24, 304);
+    return;
+  }
+  const a = c.a, d = new Date(c.t);
+  x.font = "700 11px JetBrains Mono, monospace"; x.fillStyle = C.orange; x.fillText("MAZEBOT · FEEDBACK", 18, 14);
+  x.fillStyle = C.dim; x.textAlign = "right"; x.fillText(d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), Wd - 18, 14);
+  x.textAlign = "left"; x.font = "700 24px Chakra Petch, sans-serif"; x.fillStyle = C.fg; x.fillText(FB_TESTS[c.kind][1], 18, 30);
+  const vcol = a ? { good: C.green, ok: C.yellow, bad: C.red, info: C.blue }[a.verdict] : C.dim;
+  const vtxt = a ? a.verdictTxt : c.done ? "--" : "RUNNING…";
+  x.font = "700 12px JetBrains Mono, monospace"; const vw = x.measureText(vtxt).width + 16;
+  x.strokeStyle = vcol; x.fillStyle = vcol; x.lineWidth = 1.5; x.strokeRect(Wd - 18 - vw, 34, vw, 22); x.textAlign = "center"; x.fillText(vtxt, Wd - 18 - vw / 2, 39);
+  x.textAlign = "left";
+  // 4 numbers
+  const st = a ? a.stats : [];
+  for (let i = 0; i < 4; i++) {
+    const bx = 18 + i * 117, s = st[i];
+    x.fillStyle = "#13161b"; x.fillRect(bx, 66, 111, 46); x.strokeStyle = "#262b33"; x.lineWidth = 1; x.strokeRect(bx + .5, 66.5, 110, 45);
+    if (!s) continue;
+    x.font = "9px JetBrains Mono, monospace"; x.fillStyle = C.dim; x.fillText(s[0], bx + 6, 72);
+    x.font = "700 15px JetBrains Mono, monospace"; x.fillStyle = C.fg;
+    let v = s[1]; while (x.measureText(v).width > 100 && v.length > 3) v = v.slice(0, -1);
+    x.fillText(v, bx + 6, 88);
+  }
+  x.save(); fbDrawGraph(x, 18, 122, Wd - 36, 250, c); x.restore();
+  x.textAlign = "left"; x.textBaseline = "top";
+  // what to change
+  let y = 384;
+  x.font = "700 10px JetBrains Mono, monospace"; x.fillStyle = C.orange; x.fillText("WHAT IT MEANS", 18, y); y += 16;
+  x.font = "12px Chakra Petch, sans-serif"; x.fillStyle = C.fg;
+  (a ? a.hints : ["Test running…"]).slice(0, 4).forEach(h => { y = fbWrap(x, "• " + h, 18, y, Wd - 36, 15) + 2; });
+  if (a && a.fix) {
+    y += 4; x.font = "700 12px JetBrains Mono, monospace"; x.fillStyle = C.yellow;
+    y = fbWrap(x, (c.applied ? "✓ SENT: " : "FIX: ") + a.fix.txt, 18, y, Wd - 36, 15);
+  }
+  // settings used
+  const ids = FB_TESTS[c.kind][2];
+  if (ids.length) {
+    x.font = "10px JetBrains Mono, monospace"; x.fillStyle = C.dim;
+    const txt = "SETTINGS USED: " + ids.map(id => { const df = tuDef(id); return df.n + " " + tuFmt(df, c.set[id] != null ? c.set[id] : tuVal(id)); }).join(" · ");
+    x.save(); x.textBaseline = "bottom"; x.textAlign = "left";
+    const lines = []; let ln = "";
+    txt.split(" · ").forEach((w, i) => { const t = ln ? ln + " · " + w : w; if (x.measureText(t).width > Wd - 36 && ln) { lines.push(ln); ln = w; } else ln = t; });
+    lines.push(ln);
+    lines.reverse().forEach((l, i) => x.fillText(l, 18, Ht - 12 - i * 13));
+    x.restore();
+  }
+}
+
+/* ---- the tab ---- */
+function fbAskHTML(c) {
+  const a = c && c.a; if (!a || !a.ask) return "";
+  const val = c.user != null ? c.user : "";
+  if (a.ask === "tape") return `It really moved <input id="fb-in" type="number" inputmode="decimal" step="0.5" value="${val}" placeholder="cm"> cm <button class="btn org" id="fb-ok">OK</button>`;
+  if (a.ask === "saw") return `It REALLY turned <input id="fb-in" type="number" inputmode="decimal" step="1" value="${val !== "" ? val : c.kind === "u180" ? 180 : 90}"> ° <button class="btn org" id="fb-ok">OK</button>`;
+  if (a.ask === "square") return `Ended <input id="fb-in" type="number" inputmode="decimal" step="1" value="${val}" placeholder="0"> ° PAST the start (− = short) <button class="btn org" id="fb-ok">OK</button>`;
+  if (a.ask === "junc") return `Stopped <input id="fb-in" type="number" inputmode="decimal" step="0.5" value="${val}" placeholder="0"> cm PAST the middle (− = short) <button class="btn org" id="fb-ok">OK</button>`;
+  return "";
+}
+function fbRender() {
+  if (activeTab !== "feedback") return;
+  const on = !!LIVE.char, c = FB.view;
+  $("#fb-state").textContent = !on ? "not connected" : FB.cur && !FB.cur.done ? "running…" : "ready";
+  $$("#t-feedback [data-fb], #fb-veerL, #fb-veerR, #fb-rungraph").forEach(b => b.classList.toggle("offline", !on));
+  $$("#t-feedback [data-fb]").forEach(b => b.classList.toggle("on", !!c && b.dataset.fb === c.kind));
+  $("#fb-trim").textContent = (tuVal(22) > 0 ? "+" : "") + Math.round(tuVal(22));
+  $("#fb-rungraph").textContent = FB.runGraph ? "ON" : "OFF";
+  $("#fb-rungraph").classList.toggle("on", FB.runGraph);
+  $("#fb-gtitle").textContent = c ? FB_TESTS[c.kind][1] : "Graph";
+  $("#fb-gnow").textContent = c ? (c.D.length ? c.D.length + " points" : c.M.length ? c.M.length + " steps" : c.C.length ? c.C.length + " readings" : c.done ? "no data" : "waiting…") : "--";
+  $("#fb-how").textContent = c ? FB_HOW[c.kind] : "Pick a test. The robot sends its numbers while it moves, the graph draws live, and the summary card fills in when it finishes.";
+  // ask box: only rebuilt when it changes (so typing isn't wiped)
+  const askKey = c && c.a && c.a.ask ? c.t + c.a.ask : "";
+  if (FB.askFor !== askKey) {
+    FB.askFor = askKey; $("#fb-ask").innerHTML = fbAskHTML(c);
+    const ok = $("#fb-ok"); if (ok) ok.onclick = fbAskOk;
+  }
+  // graph
+  const cv = $("#cv-fb"), g = fit(cv);
+  if (g.w > 40 && g.h > 40) {
+    if (c) fbDrawGraph(g.x, 4, 4, g.w - 8, g.h - 8, c);
+    else { g.x.font = "12px Chakra Petch, sans-serif"; g.x.fillStyle = C.dim; g.x.fillText("No test yet", 12, 24); }
+  }
+  // card
+  const cc = $("#cv-fbcard"), k = fit(cc);
+  if (k.w > 40) { const s = Math.min(k.w / 500, k.h / 625); k.x.save(); k.x.translate((k.w - 500 * s) / 2, 0); k.x.scale(s, s); fbDrawCard(k.x, c); k.x.restore(); }
+  $("#fb-verdict").textContent = c && c.a ? c.a.verdictTxt : "--";
+  $("#fb-verdict").style.color = c && c.a ? { good: "var(--green)", ok: "var(--yellow)", bad: "var(--red)", info: "var(--blue)" }[c.a.verdict] : "";
+  $("#fb-apply").classList.toggle("offline", !(c && c.a && c.a.fix && on));
+  $("#fb-apply").textContent = c && c.applied ? "SENT ✓" : "APPLY FIX";
+  // history
+  $("#fb-nhist").textContent = FB.hist.length;
+  $("#fb-hist").innerHTML = FB.hist.length ? FB.hist.map((h, i) => {
+    const d = new Date(h.t), a = h.a || { verdict: "info", verdictTxt: "--", stats: [] };
+    return `<button class="res${h === c ? " sel" : ""}" data-i="${i}"><span class="what">${FB_TESTS[h.kind][1]}</span><span class="got">${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${a.stats[0] ? a.stats[0][1] : ""}</span><span class="grade ${a.verdict === "info" ? "" : a.verdict}">${a.verdictTxt}</span></button>`;
+  }).join("") : `<div class="note" style="padding-left:10px">Finished tests are kept here (last 12).</div>`;
+  $$("#fb-hist [data-i]").forEach(b => b.onclick = () => { FB.view = FB.hist[+b.dataset.i]; fbRender(); });
+}
+function fbAskOk() {
+  const c = FB.view, v = parseFloat($("#fb-in").value);
+  if (!c || !Number.isFinite(v)) { toast("Type a number first"); return; }
+  if (c.a.ask === "tape") {
+    if (v <= 0) { toast("Distance must be over 0"); return; }
+    const avg = ((+c.res[1] || 0) + (+c.res[2] || 0)) / 2;
+    FB.ppcm = avg / v;
+  }
+  c.user = v; c.applied = false;
+  c.a = fbAnalyse(c); FB.askFor = null;
+  fbSave(); fbRender();
+  if (c.a.fix) toast("Check the card, then APPLY FIX");
+}
+$$("#t-feedback [data-fb]").forEach(b => b.onclick = () => {
+  const k = b.dataset.fb, cmd = FB_TESTS[k][0];
+  if (!LIVE.char) { toast("Connect on the HOME tab first"); return; }
+  if (FB.cur && !FB.cur.done && FB.cur.kind !== "maze") { toast("A test is still running"); return; }
+  FB.pending = k;
+  if (k === "maze") { FB.runGraph = true; fbSave(); bleSend("v1\n"); tx("v1"); }
+  if (k === "left" || k === "right" || k === "u180") {
+    LIVE.lastTurn = { left: "LEFT 90", right: "RIGHT 90", u180: "TURN 180" }[k]; LIVE.testing = "turn";
+    TU.want = k === "u180" ? 180 : 90; TU.saw = TU.want; TU.first = TU.final = null;
+  }
+  setTimeout(() => { bleSend(cmd + "\n"); tx(cmd); }, k === "maze" ? 250 : 0);
+  // show the set-up straight away, before the robot answers
+  FB.view = null; $("#fb-how").textContent = FB_HOW[k];
+  toast(FB_TESTS[k][1] + "…");
+});
+$("#fb-stop").onclick = () => { stopHold(false); bleSend("x"); setTimeout(() => bleSend("x"), 120); tx("x"); };
+function fbTrim(step) {
+  if (!LIVE.char) { toast("Connect first"); return; }
+  const v = clamp(Math.round(tuVal(22)) + step, -40, 40);
+  TU.vals[22] = v; tuSend(22, v); fbRender();
+  toast(`TRIM ${v > 0 ? "+" : ""}${v}: more power to the ${step > 0 ? "RIGHT" : "LEFT"} motor`);
+}
+$("#fb-veerL").onclick = () => fbTrim(-2);        // veers left -> left motor needs more
+$("#fb-veerR").onclick = () => fbTrim(2);         // veers right -> right motor needs more
+$("#fb-rungraph").onclick = () => {
+  if (!LIVE.char) { toast("Connect first"); return; }
+  FB.runGraph = !FB.runGraph; fbSave();
+  const cmd = FB.runGraph ? "v1" : "v0"; bleSend(cmd + "\n"); tx(cmd); fbRender();
+};
+$("#fb-apply").onclick = () => {
+  const c = FB.view; if (!c || !c.a || !c.a.fix) return;
+  if (!LIVE.char) { toast("Connect first"); return; }
+  c.a.fix.cmds.forEach((cmd, i) => setTimeout(() => { bleSend(cmd + "\n"); tx(cmd); }, i * 300));
+  c.applied = true; fbSave(); fbRender();
+  toast("Sent: " + c.a.fix.txt);
+};
+$("#fb-save").onclick = () => {
+  const c = FB.view; if (!c) { toast("Run a test first"); return; }
+  const cv = document.createElement("canvas"); cv.width = 1000; cv.height = 1250;
+  const x = cv.getContext("2d"); x.scale(2, 2); fbDrawCard(x, c);
+  const url = cv.toDataURL("image/png");
+  $("#fb-img").src = url; $("#fb-dl").href = url;
+  $("#fb-dl").download = `mazebot-${c.kind}-${new Date(c.t).toISOString().slice(0, 16).replace(/[:T]/g, "-")}.png`;
+  $("#fb-over").hidden = false;
+};
+$("#fb-close").onclick = () => { $("#fb-over").hidden = true; };
+$("#fb-clear").onclick = () => {
+  if (!FB.hist.length || !confirm("Delete every saved test on this phone?")) return;
+  FB.hist = []; FB.view = FB.cur && !FB.cur.done ? FB.cur : null; fbSave(); fbRender();
+};
+
 /* ================= tabs ================= */
 var activeTab = "drive";   // var: showLink() reads it before this line runs
 function showTab(t) {
-  if (!["home", "drive", "pid", "map", "bot", "practice", "log", "serial"].includes(t)) t = "drive";
+  if (!["home", "tune", "feedback", "drive", "pid", "map", "bot", "practice", "log", "serial"].includes(t)) t = "drive";
   activeTab = t;
   $$(".tabbtn").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   $$(".tab").forEach(s => s.hidden = s.id !== "t-" + t);
@@ -1465,6 +2540,7 @@ function showTab(t) {
   if (t === "bot") { init3D(); size3D(); }
   if (t === "pid") renderStep();
   if (t === "practice") showPractice();
+  if (t === "tune") renderTune();
   if (t === "log") renderLog();
   if (t === "serial") smRender();
   try { localStorage.setItem("mazebot-tab", t); } catch (e) {}
@@ -1486,7 +2562,7 @@ function smLine(ln) {
 function smRender() {
   SM.dirty = false;
   const out = $("#sm-out");
-  const shown = SM.lines.filter(o => SM.status || !/^[SE] /.test(o.ln)).slice(-600);
+  const shown = SM.lines.filter(o => SM.status || !/^[SED] /.test(o.ln)).slice(-600);
   if (!shown.length) {
     out.innerHTML = LIVE.char ? '<div class="ph">Connected. Waiting for the robot to print something…</div>'
       : '<div class="ph">Not connected. Tap CONNECT on the HOME tab, then everything the robot prints shows up here, the same as the Arduino IDE Serial Monitor with a USB cable.</div>';
@@ -1769,7 +2845,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-window.addEventListener("resize", () => { if (activeTab === "pid") renderStep(); if (activeTab === "log") renderLog(); size3D(); });
+window.addEventListener("resize", () => { if (activeTab === "feedback") fbRender(); if (activeTab === "practice") showPractice(); if (activeTab === "pid") renderStep(); if (activeTab === "log") renderLog(); size3D(); });
 </script>
 
 </body>
