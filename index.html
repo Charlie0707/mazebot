@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MazeBot v4</title>
+<title>MazeBot v8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* MazeBot v4 app: talks to sketch v4 (cell by cell). Five pages: DRIVE, LIVE, TUNE, TEST, RUN.
+/* MazeBot v8 app: talks to sketch v8 (drive to the next stop, route memory, PID TEST graph, pulse-count turns). Five pages: DRIVE, LIVE, TUNE, TEST, RUN.
    Same colours as the robot: orange deck, black base, green / red maze pads. */
 :root {
   --bg: #0b0d10; --panel: #13161b; --panel-2: #191d23; --line: #262b33;
@@ -75,7 +75,8 @@ input[type=text] { flex: 1; min-width: 0; background: var(--bg); color: var(--fg
 
 /* ---------- DRIVE ---------- */
 .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 330px; margin: 0 auto; width: 100%; }
-.pad .btn { height: 82px; font-size: 26px; }
+.pad .btn { height: 82px; display: flex; align-items: center; justify-content: center; }
+.pad .btn svg { width: 34px; height: 34px; fill: currentColor; pointer-events: none; }
 .pad .btn.held { background: var(--orange); color: var(--bg); }
 
 /* ---------- LIVE ---------- */
@@ -118,8 +119,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .log { font-family: var(--f-mono); font-size: 12px; color: var(--dim); display: grid; gap: 2px; max-height: 220px; overflow-y: auto; }
 
 /* ---------- RUN ---------- */
-.mapbox { position: relative; width: 100%; aspect-ratio: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
-.mapbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .report { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
 .result { font-size: 22px; font-weight: 700; letter-spacing: .12em; }
 
@@ -131,7 +130,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 <body>
 
 <header>
-  <div class="brand">MAZE<b>BOT</b> v4</div>
+  <div class="brand">MAZE<b>BOT</b> v8</div>
   <span class="chip" id="link">NOT CONNECTED</span>
   <span class="chip" id="batt">-- V</span>
   <span class="chip" id="mazechip">HOME MAZE</span>
@@ -146,10 +145,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   <div class="card">
     <h2>DRIVE BY HAND</h2>
     <div class="pad">
-      <span></span><button class="btn" data-key="w" aria-label="Forward">â–²</button><span></span>
-      <button class="btn" data-key="a" aria-label="Spin left">â—€</button>
-      <button class="btn" data-key="s" aria-label="Back">â–¼</button>
-      <button class="btn" data-key="d" aria-label="Spin right">â–¶</button>
+      <span></span><button class="btn" data-key="w" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M12 4 21 19H3z"/></svg></button><span></span>
+      <button class="btn" data-key="a" aria-label="Spin left"><svg viewBox="0 0 24 24"><path d="M4 12 19 3v18z"/></svg></button>
+      <button class="btn" data-key="s" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M12 20 3 5h18z"/></svg></button>
+      <button class="btn" data-key="d" aria-label="Spin right"><svg viewBox="0 0 24 24"><path d="M20 12 5 21V3z"/></svg></button>
     </div>
     <div class="note">Hold a button to move, let go to stop. If the signal drops it stops by itself after 0.4 s.
       Forward stops 4 cm from a wall. Speeds = <b>SPEED</b> and <b>TURN SPEED</b> on the TUNE page.</div>
@@ -176,7 +175,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   <div class="card">
     <h2>DISTANCES</h2>
     <div class="bars" id="l-bars"></div>
-    <div class="note"><span style="color:var(--orange)">Orange = wall</span> Â· <span style="color:var(--green)">green = open</span>, using the same rules as the robot (SIDE, OPEN % and CELL on the TUNE page).</div>
+    <div class="note"><span style="color:var(--orange)">Orange = wall</span> · <span style="color:var(--green)">green = open</span>, using the same rule as the robot (OPEN cm on the TUNE page).</div>
   </div>
   <div class="card">
     <h2>WHEELS + BATTERY</h2>
@@ -220,15 +219,15 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 <!-- ======================= TEST ======================= -->
 <section class="page" id="p-test" hidden>
   <div class="card">
-    <h2>1 Â· WHICH MAZE</h2>
+    <h2>1 · WHICH MAZE</h2>
     <div class="row">
       <button class="btn" id="maze0">HOME</button>
       <button class="btn" id="maze1">SCHOOL</button>
     </div>
-    <div class="note">Each maze keeps its own <b>SIDE</b> and <b>CELL</b> numbers. Pick the one you're on first.</div>
+    <div class="note">Each maze keeps its own <b>SIDE</b> and <b>CELL</b> numbers (TUNE page). Pick the one you're on first.</div>
   </div>
   <div class="card">
-    <h2>2 Â· TEACH THE COLOURS</h2>
+    <h2>2 · TEACH THE COLOURS</h2>
     <div class="row">
       <button class="btn" data-teach="0">FLOOR</button>
       <button class="btn" data-teach="1" style="color:var(--red)">RED</button>
@@ -238,27 +237,30 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       Do it again in a new room (the light changes). Check the LIVE page: it should name each one right.</div>
   </div>
   <div class="card">
-    <h2>3 Â· SET WALLS HERE</h2>
-    <button class="btn org" id="walls">SET WALLS HERE</button>
-    <div class="note" id="walls-note">Put the robot in a corridor, <b>centred</b>, walls on both sides. It measures both sides and saves the average as SIDE.</div>
-  </div>
-  <div class="card">
-    <h2>4 Â· ONE CELL</h2>
-    <button class="btn org" id="cell">DRIVE ONE CELL</button>
-    <div class="note" id="cell-note">Mark where the front of the robot is, press the button, then measure how far it went.</div>
-    <div class="row"><span>It really went</span><input type="number" id="cell-mm" placeholder="mm" inputmode="decimal"><span>mm</span>
-      <button class="btn small" id="cell-fix">FIX SLIP DRIVE</button></div>
-  </div>
-  <div class="card">
-    <h2>5 Â· TURNS</h2>
+    <h2>3 · TURNS (trial and error)</h2>
     <div class="row">
-      <button class="btn" data-turn="l">LEFT 90</button>
-      <button class="btn" data-turn="t">RIGHT 90</button>
-      <button class="btn" data-turn="b">180</button>
+      <button class="btn" data-turn="l">LEFT</button>
+      <button class="nudge" data-nudge="13" data-dir="-1" aria-label="left turn less">−</button>
+      <span class="val mono" id="tv-13">--</span>
+      <button class="nudge" data-nudge="13" data-dir="1" aria-label="left turn more">+</button>
     </div>
-    <div class="note" id="turn-note">Line the robot up with a floor tile edge or a wall, turn, then guess how far it really turned.</div>
-    <div class="row"><span>It really turned</span><input type="number" id="turn-deg" placeholder="deg" inputmode="decimal"><span>Â°</span>
-      <button class="btn small" id="turn-fix">FIX SLIP TURN</button></div>
+    <div class="row">
+      <button class="btn" data-turn="t">RIGHT</button>
+      <button class="nudge" data-nudge="15" data-dir="-1" aria-label="right turn less">−</button>
+      <span class="val mono" id="tv-15">--</span>
+      <button class="nudge" data-nudge="15" data-dir="1" aria-label="right turn more">+</button>
+    </div>
+    <div class="row"><button class="btn" data-turn="b">TURN AROUND (2 lefts)</button></div>
+    <div class="note" id="turn-note">Line it up with a wall or a tile edge and press LEFT. Turned too far? Press <b>−</b>. Too short? Press <b>+</b>.
+      Press LEFT again. Repeat until it's square. Same for RIGHT. Each tap = 2 pulses (about 1°). Do it on a charged battery.</div>
+  </div>
+  <div class="card">
+    <h2>4 · PID TEST</h2>
+    <button class="btn org" id="pidtest">DRIVE ONE CORRIDOR</button>
+    <canvas id="pidgraph" height="160" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px"></canvas>
+    <div class="note" id="pid-note">Put it in a long straight corridor, a little off centre, and press the button. It drives to the end
+      like a real run and draws how far off the middle it was (cm). <b>Good: the line goes to 0 and stays flat.</b>
+      Swings that get bigger = Kp too high or Kd too low (TUNE page).</div>
   </div>
   <div class="card">
     <h2>ROBOT LOG</h2>
@@ -277,19 +279,23 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     </div>
     <div class="row">
       <button class="btn" id="step">STEP: OFF</button>
-      <button class="btn" id="next">NEXT CELL</button>
+      <button class="btn" id="next">NEXT</button>
     </div>
-    <div class="note" id="run-note">First run explores (left-hand rule) and draws the map. After it finds red, the map is saved,
-      so the next run takes the shortcut. <b>NEW MAZE</b> forgets the map.</div>
+    <div class="note" id="run-note">The first run explores with the left-hand rule and writes down each junction. When it finds red, the route is saved,
+      so the next run goes straight there (SHORTCUT). <b>NEW MAZE</b> forgets the route.</div>
     <div class="row">
       <button class="btn small" id="newmaze">NEW MAZE</button>
-      <button class="btn small" id="getmap">RELOAD MAP</button>
     </div>
   </div>
   <div class="card">
-    <h2>MAP</h2>
-    <div class="mapbox"><canvas id="map"></canvas></div>
-    <div class="note"><span style="color:var(--green)">Green</span> = start, <span style="color:var(--red)">red</span> = red square, arrow = the robot.</div>
+    <h2>ROUTE MEMORY</h2>
+    <div class="tiles">
+      <div class="tile"><span class="k">THIS RUN</span><span class="big" id="path">-</span></div>
+      <div class="tile"><span class="k">WAY HOME</span><span class="big" id="homepath">-</span></div>
+      <div class="tile"><span class="k">SAVED (SHORTCUT)</span><span class="big" id="saved">-</span></div>
+    </div>
+    <div class="note">One letter per junction: <b>L</b> left, <b>S</b> straight, <b>R</b> right, <b>B</b> turned round at a dead end.
+      Dead ends are cleaned out as it goes (L B L becomes S). The way home is the route backwards with L and R swapped.</div>
   </div>
   <div class="card">
     <h2>WHAT IT'S THINKING</h2>
@@ -323,12 +329,11 @@ const ST = {
   set: {},            // setting id -> value (from U lines)
   maze: 0,
   live: null,         // last L line
-  cells: {},          // "x,y" -> walls (1 N, 2 E, 4 S, 8 W)
-  at: null,           // {x, y, f}
-  red: null,          // {x, y}
+  path: "",           // this run's route letters (PATH line)
+  saved: "",          // the saved route (SAVED line)
   thoughts: [],
   raw: [],
-  lastCell: null, lastTurn: null,
+  graph: [],          // PID TEST: error x 10, one number per loop (G lines)
   step: 0,
   pending: {},        // id -> value we sent and are waiting to hear back
 };
@@ -337,105 +342,106 @@ const ST = {
 // what = what it does, up = turn it up, dn = turn it down, when = change it if...
 const DEFS = [
   { g: "SPEED", id: 1, n: "SPEED", min: 50, max: 255, step: 5,
-    what: "Top speed in the middle of each cell.",
+    what: "Top speed down a corridor. It slows to CRAWL by itself as a wall ahead gets close.",
     up: "Faster runs, but it slips more and stops harder.",
     dn: "Slower and steadier, stops right where it should.",
-    when: "the robot finishes the maze every time: raise it 10 at a time." },
+    when: "the robot finishes the maze every time: raise it 5 at a time." },
   { g: "SPEED", id: 2, n: "CRAWL", min: 40, max: 150, step: 5,
-    what: "Slowest speed: the start and end of every cell, and the front-wall line-up.",
+    what: "Slowest speed: starting off, the last bit before a wall, and rolling into an opening.",
     up: "Gets going and stops quicker, may roll past the stop.",
     dn: "Gentler stops. Too low and the wheels can't turn at all.",
-    when: "it says STUCK at the start of a cell (raise it), or it bumps into front walls (lower it)." },
+    when: "it says STUCK when starting off (raise it), or it bumps into front walls (lower it)." },
   { g: "SPEED", id: 3, n: "FAST", min: 50, max: 255, step: 5,
-    what: "Top speed on the SHORTCUT run (the second run, when it already knows the map).",
+    what: "Top speed on the SHORTCUT run (the second run, when it already knows the route).",
     up: "Faster second run.", dn: "Safer second run.",
     when: "the first run works and you want a better time." },
   { g: "SPEED", id: 4, n: "TURN SPEED", min: 50, max: 255, step: 5,
     what: "Spin speed for the first two thirds of a turn.",
     up: "Quicker turns, but it coasts past the angle more.",
     dn: "Slower, more exact turns.",
-    when: "turns come out too far even after FIX SLIP TURN (lower it)." },
+    when: "turns land in a different place each time (lower it)." },
   { g: "SPEED", id: 5, n: "TURN CRAWL", min: 40, max: 150, step: 5,
     what: "Spin speed for the last third of a turn.",
     up: "Finishes the turn faster, less exact.",
     dn: "Lands the angle better. Too low and it stops short.",
     when: "it gets STUCK at the end of a turn (raise it)." },
 
-  { g: "STEERING (wall PID)", id: 6, n: "Kp", min: 0, max: 30, step: 0.5,
-    what: "P: how hard it steers back to the middle for each cm it is off.",
-    up: "Snaps back faster. Too high = wobbles side to side.",
+  { g: "STEERING (wall PID)", id: 6, n: "Kp", min: 0, max: 10, step: 0.1,
+    what: "P: how hard it steers back to the middle for each cm it is off. Starts at 1.5 (from the simulation).",
+    up: "Snaps back faster. Too high = swings side to side, bigger each time, into a wall.",
     dn: "Softer. Too low = drifts slowly into a wall.",
-    when: "it drifts toward walls (up) or zig-zags down the corridor (down)." },
-  { g: "STEERING (wall PID)", id: 7, n: "Ki", min: 0, max: 5, step: 0.1,
-    what: "I: fixes a small lean that never goes away (always 1 cm to one side).",
+    when: "the PID TEST line drifts away and never comes back (up), or swings that grow (down)." },
+  { g: "STEERING (wall PID)", id: 7, n: "Ki", min: 0, max: 2, step: 0.1,
+    what: "I: fixes a small lean that never goes away (always 1 cm to one side). Starts at 0.1.",
     up: "Removes the lean faster. Too much = slow, big swings.",
     dn: "Calmer. Keep it small but not 0 (the class rule wants full PID).",
-    when: "it always rides a bit off-centre on long straights." },
-  { g: "STEERING (wall PID)", id: 8, n: "Kd", min: 0, max: 5, step: 0.1,
-    what: "D: calms the wobble. It eases off the steering as it gets close to the middle.",
-    up: "Smoother. Too much = twitchy (it reacts to sonar noise).",
-    dn: "Less twitchy, but it can swing past the middle.",
-    when: "Kp makes it wobble but you need that much Kp." },
-  { g: "STEERING (wall PID)", id: 9, n: "ENC_K", min: 0, max: 10, step: 0.5,
-    what: "Keeps both wheels turning the same when there are no walls, and during turns.",
-    up: "Holds straighter in open spaces. Too high = jerky.",
+    when: "the PID TEST line settles flat but NOT on 0." },
+  { g: "STEERING (wall PID)", id: 8, n: "Kd", min: 0, max: 10, step: 0.1,
+    what: "D: the brake on the steering. It eases off as it swings back toward the middle. Starts at 3 — the most important one for this robot.",
+    up: "Smoother, swings die out. Too much = twitchy (it reacts to sonar noise).",
+    dn: "Less twitchy, but it swings past the middle.",
+    when: "the PID TEST line swings past 0 (up), or it shakes in small fast jitters (down)." },
+  { g: "STEERING (wall PID)", id: 9, n: "ENC_K", min: 0, max: 15, step: 0.5,
+    what: "ENCODERS: keeps it straight. With no walls (or the sonar lost them) it steers back to the heading it started with. Also keeps the wheels together in turns. Starts at 6.",
+    up: "Holds its heading harder. Too high = jerky wiggle.",
     dn: "Smoother, but it may curve when there are no walls.",
-    when: "it curves in open areas or one wheel leads in turns." },
+    when: "it curves on the DRIVE page forward button (up), or wiggles fast with no walls (down)." },
   { g: "STEERING (wall PID)", id: 10, n: "TRIM", min: -30, max: 30, step: 1,
     what: "Fixes a robot that always pulls one way. + = more power to the RIGHT motor.",
     up: "Pulls more to the LEFT.", dn: "Pulls more to the RIGHT.",
     when: "it veers right with no walls (up) or veers left (down)." },
 
   { g: "DISTANCE MATHS", id: 11, n: "WHEEL mm", min: 30, max: 45, step: 0.1,
-    what: "Tire diameter. One wheel turn rolls Ï€ Ã— this.",
+    what: "Tire diameter. One wheel turn rolls π × this.",
     up: "It thinks each turn rolls further, so it drives and turns LESS.",
     dn: "Drives and turns MORE.",
-    when: "you change the tires. (Fix small errors with the SLIP numbers instead.)" },
+    when: "you change the tires. (Turns are tuned with LEFT TURN / RIGHT TURN instead.)" },
   { g: "DISTANCE MATHS", id: 12, n: "PULSES / TURN", min: 150, max: 300, step: 1,
     what: "Encoder pulses for one full wheel turn (motor spec: 210).",
     up: "Drives and turns MORE.", dn: "Drives and turns LESS.",
     when: "you change the motors." },
-  { g: "DISTANCE MATHS", id: 13, n: "TRACK mm", min: 80, max: 110, step: 0.5,
-    what: "Distance between the two tire centres. A turn rolls each wheel around this circle.",
-    up: "Turns MORE.", dn: "Turns LESS.",
-    when: "you rebuild the chassis." },
-  { g: "DISTANCE MATHS", id: 14, n: "SLIP DRIVE %", min: -20, max: 20, step: 0.5,
-    what: "Extra pulses on every cell, because the tires slip a little.",
-    up: "Each cell goes further.", dn: "Each cell goes shorter.",
-    when: "the ONE CELL test is off. Its FIX button sets this for you." },
-  { g: "DISTANCE MATHS", id: 15, n: "SLIP TURN %", min: -20, max: 40, step: 0.5,
-    what: "Extra pulses on every turn (tires scrub when spinning on the spot).",
+  { g: "TURNS", id: 13, n: "LEFT TURN", min: 80, max: 260, step: 2,
+    what: "Encoder pulses for a LEFT 90. Turn around = two of these. Starts at 152.",
     up: "Turns further.", dn: "Turns less.",
-    when: "the TURN test is off. Its FIX button sets this for you." },
+    when: "a LEFT test turn isn't square (TEST page has − / + for this)." },
+  { g: "TURNS", id: 15, n: "RIGHT TURN", min: 80, max: 260, step: 2,
+    what: "Encoder pulses for a RIGHT 90. Starts at 152.",
+    up: "Turns further.", dn: "Turns less.",
+    when: "a RIGHT test turn isn't square." },
   { g: "DISTANCE MATHS", id: 16, n: "BRAKE ms", min: 0, max: 150, step: 5,
-    what: "How long it pushes backward to stop after a cell or a turn.",
+    what: "How long it pushes backward to stop, at a wall, an opening or after a turn.",
     up: "Stops shorter. Too much = it jerks backward.",
     dn: "Rolls on further after stopping.",
-    when: "it rolls past the end of the cell (up) or hops backward (down)." },
+    when: "it rolls on after stopping (up) or hops backward (down)." },
 
+  { g: "WALLS", id: 17, n: "STOP cm", min: 4, max: 20, step: 0.5,
+    what: "It stops when a wall ahead is this close.",
+    up: "Stops further from the wall.", dn: "Stops closer to it.",
+    when: "it touches front walls (up) or stops too far back to see the side openings (down)." },
+  { g: "WALLS", id: 18, n: "OPEN cm", min: 8, max: 40, step: 1,
+    what: "A side (or the front) further away than this counts as OPEN.",
+    up: "Needs a bigger gap before it calls it open.",
+    dn: "Calls openings sooner. Too low = it sees openings that aren't there when it wobbles.",
+    when: "it stops in the middle of a corridor for no reason (up) or drives past real openings (down)." },
+  { g: "WALLS", id: 14, n: "ADVANCE mm", min: 0, max: 250, step: 5,
+    what: "When a side opens up, it rolls this far more, so it turns in the middle of the opening.",
+    up: "Turns later (further into the opening).",
+    dn: "Turns sooner.",
+    when: "after turning into an opening it scrapes the near corner (up) or the far wall (down)." },
   { g: "WALLS", id: 20, n: "SIDE cm", min: 2, max: 15, step: 0.1,
-    what: "Distance to a side wall when it is centred. Everything else is measured from this. (This maze only.)",
+    what: "Distance to a side wall when centred. Used when there is only ONE wall to follow. (This maze only.)",
     up: "With one wall, it rides further from that wall.",
     dn: "With one wall, it rides closer to it.",
-    when: "you change maze or rebuild. Easiest: TEST page, SET WALLS HERE." },
+    when: "you change maze: put it centred in a corridor and read LEFT and RIGHT on the LIVE page." },
   { g: "WALLS", id: 21, n: "CELL mm", min: 150, max: 300, step: 0.5,
-    what: "One cell, wall centre to wall centre. Home = 228.6 (9 in grid). (This maze only.)",
-    up: "Drives further per cell.", dn: "Drives shorter per cell.",
+    what: "One cell, wall centre to wall centre. After each stop it ignores side openings for 60% of this, so it doesn't stop again in the same spot. (This maze only.)",
+    up: "Ignores openings for longer after a stop.", dn: "Looks for openings sooner.",
     when: "you're at a new maze: measure one cell with a tape." },
-  { g: "WALLS", id: 18, n: "OPEN %", min: 120, max: 250, step: 5,
-    what: "A side counts as OPEN when it reads more than this % of SIDE.",
-    up: "Needs a bigger gap before it calls it open.",
-    dn: "Calls openings sooner. Too low = it sees openings that aren't there.",
-    when: "it turns into walls (up) or misses real openings (down)." },
-  { g: "WALLS", id: 17, n: "FRONT OFFSET cm", min: -3, max: 5, step: 0.1,
-    what: "Extra gap it leaves at a front wall, on top of SIDE.",
-    up: "Stops further from the front wall.", dn: "Stops closer to it.",
-    when: "after a turn it ends up too close to (or too far from) the side wall." },
 ];
 const PRESETS = {
-  slow:   { 1: 90,  2: 70, 3: 120, 4: 85,  5: 70 },
-  medium: { 1: 120, 2: 75, 3: 150, 4: 100, 5: 75 },
-  fast:   { 1: 150, 2: 80, 3: 190, 4: 120, 5: 80 },
+  slow:   { 1: 80,  2: 65, 3: 100, 4: 80,  5: 65 },
+  medium: { 1: 95,  2: 70, 3: 120, 4: 90,  5: 70 },
+  fast:   { 1: 115, 2: 75, 3: 145, 4: 105, 5: 75 },
 };
 const defOf = id => DEFS.find(d => d.id === id);
 const fmt = (d, v) => (v == null || isNaN(v)) ? "--" : (+v).toFixed(d.step < 1 ? 1 : 0);
@@ -462,13 +468,13 @@ async function connect() {
   if (LIVE.char) { try { LIVE.dev.gatt.disconnect(); } catch (e) {} return; }
   if (!navigator.bluetooth) { toast("No Bluetooth here: use Bluefy on iPhone, Chrome on a laptop"); return; }
   try {
-    $("#link").textContent = "PICK THE ROBOTâ€¦";
+    $("#link").textContent = "PICK THE ROBOT…";
     LIVE.dev = await navigator.bluetooth.requestDevice({
       filters: [{ services: [HM10_SERVICE] }, { namePrefix: "HM" }, { namePrefix: "DSD" }, { namePrefix: "BT" },
                 { namePrefix: "MLT" }, { namePrefix: "JDY" }, { namePrefix: "CC41" }],
       optionalServices: [HM10_SERVICE] });
     LIVE.dev.addEventListener("gattserverdisconnected", lost);
-    $("#link").textContent = "CONNECTINGâ€¦";
+    $("#link").textContent = "CONNECTING…";
     const server = await LIVE.dev.gatt.connect();
     const service = await server.getPrimaryService(HM10_SERVICE);
     const ch = await service.getCharacteristic(HM10_CHAR);
@@ -495,7 +501,7 @@ async function connect() {
 function lost() { LIVE.char = null; toast("Disconnected"); showLink(); }
 function showLink() {
   const on = !!LIVE.char;
-  $("#link").textContent = on ? "LIVE Â· " + (LIVE.dev.name || "HM-10") : "NOT CONNECTED";
+  $("#link").textContent = on ? "LIVE · " + (LIVE.dev.name || "HM-10") : "NOT CONNECTED";
   $("#link").className = "chip " + (on ? "good" : "");
   $("#connect").textContent = on ? "DISCONNECT" : "CONNECT";
   if (on) { send("u"); setTimeout(() => send("m"), 500); }   // every setting, then the saved map
@@ -505,7 +511,8 @@ function showLink() {
 function onRobotLine(ln) {
   const p = ln.split(/\s+/);
   const k = p[0];
-  if (k !== "L") rawLine(ln);
+  if (k !== "L" && k !== "G") rawLine(ln);
+  if (k === "G") { ST.graph.push(...p.slice(1).map(Number)); drawGraph(); }
   if (k === "L" && p.length >= 11) {
     ST.live = { l: +p[1], f: +p[2], r: +p[3], pl: +p[4], pr: +p[5], v: +p[6], cr: +p[7], cg: +p[8], cb: +p[9], c: p[10] };
     renderLive();
@@ -515,12 +522,12 @@ function onRobotLine(ln) {
     gotSetting(+p[1], +p[2]);
   } else if (k === "MAZE") {
     ST.maze = +p[1]; renderMaze();
-  } else if (k === "CELL") {
-    ST.cells[p[1] + "," + p[2]] = +p[3]; drawMap();
-  } else if (k === "AT") {
-    ST.at = { x: +p[1], y: +p[2], f: +p[3] }; drawMap();
+  } else if (k === "PATH") {
+    ST.path = p[1] === "-" ? "" : (p[1] || ""); renderRoute();
+  } else if (k === "SAVED") {
+    ST.saved = p[1] === "-" ? "" : (p[1] || ""); renderRoute();
   } else if (k === "RED") {
-    ST.red = { x: +p[1], y: +p[2] }; drawMap();
+    ST.saved = ST.path; renderRoute();
   } else if (k === "RESULT") {
     gotResult(p);
   } else if (k === "REPORT") {
@@ -529,8 +536,7 @@ function onRobotLine(ln) {
 }
 
 /* ================= LIVE ================= */
-function sideOpenCm() { return (ST.set[20] || 5.2) * (ST.set[18] || 150) / 100; }
-function frontWallCm() { return (ST.set[20] || 5.2) + (ST.set[21] || 228.6) / 20; }
+function openCm() { return ST.set[18] || 15; }
 function barsHtml(id) {
   return ["LEFT", "FRONT", "RIGHT"].map(n => `<div class="bar"><span>${n}</span><div class="track"><div class="fill" id="${id}-${n}"></div></div><b id="${id}-${n}v">--</b></div>`).join("");
 }
@@ -548,9 +554,9 @@ function battClass(v) { return v > 7.4 ? "good" : v >= 7.0 ? "mid" : "bad"; }
 function renderLive() {
   const L = ST.live; if (!L) return;
   for (const id of ["d", "l"]) {
-    setBar(id, "LEFT", L.l, sideOpenCm());
-    setBar(id, "FRONT", L.f, frontWallCm());
-    setBar(id, "RIGHT", L.r, sideOpenCm());
+    setBar(id, "LEFT", L.l, openCm());
+    setBar(id, "FRONT", L.f, openCm());
+    setBar(id, "RIGHT", L.r, openCm());
   }
   const m = Math.max(L.cr, L.cg, L.cb, 1);
   $("#swatch").style.background = `rgb(${Math.round(L.cr / m * 255)},${Math.round(L.cg / m * 255)},${Math.round(L.cb / m * 255)})`;
@@ -570,7 +576,7 @@ function think(text) {
   ST.thoughts.length = Math.min(ST.thoughts.length, 40);
   const html = ST.thoughts.map(s => `<div>${esc(s)}</div>`).join("");
   $("#l-feed").innerHTML = html; $("#r-feed").innerHTML = html;
-  if (/^EXPLORE run/.test(text)) { ST.cells = {}; ST.red = null; ST.at = null; drawMap(); }
+  if (/^(EXPLORE|SHORTCUT) run/.test(text)) { ST.path = ""; renderRoute(); }
   if (/^(Battery under|Teach FLOOR|STUCK|STOP pressed|RED found)/.test(text)) toast(text);
 }
 function rawLine(s) {
@@ -580,8 +586,9 @@ function rawLine(s) {
 
 /* ================= TUNE ================= */
 const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem("mb4-" + k)) ?? d; } catch (e) { return d; } },
-  put(k, v) { try { localStorage.setItem("mb4-" + k, JSON.stringify(v)); } catch (e) {} },
+  // "mb8-": settings 13 and 15 are the turn pulses in v8, so older known good is not reused
+  get(k, d) { try { return JSON.parse(localStorage.getItem("mb8-" + k)) ?? d; } catch (e) { return d; } },
+  put(k, v) { try { localStorage.setItem("mb8-" + k, JSON.stringify(v)); } catch (e) {} },
 };
 let changes = store.get("changes", []);
 function buildTune() {
@@ -590,14 +597,14 @@ function buildTune() {
     DEFS.filter(d => d.g === g).map(d => `
       <div class="set" id="set-${d.id}">
         <div class="top"><span class="name">${d.n}</span>
-          <button class="nudge" data-nudge="${d.id}" data-dir="-1" aria-label="${d.n} down">âˆ’</button>
+          <button class="nudge" data-nudge="${d.id}" data-dir="-1" aria-label="${d.n} down">−</button>
           <span class="val" id="val-${d.id}">--</span>
           <button class="nudge" data-nudge="${d.id}" data-dir="1" aria-label="${d.n} up">+</button></div>
         <input type="range" id="rng-${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" aria-label="${d.n}">
         <div class="explain">
-          <i>â€¢</i><span><b>${d.what}</b></span>
-          <i class="up">â¬†</i><span>${d.up}</span>
-          <i class="dn">â¬‡</i><span>${d.dn}</span>
+          <i>•</i><span><b>${d.what}</b></span>
+          <i class="up">+</i><span>${d.up}</span>
+          <i class="dn">−</i><span>${d.dn}</span>
           <i class="if">!</i><span>Change it if ${d.when}</span>
         </div>
       </div>`).join("")}</div>`).join("");
@@ -625,6 +632,7 @@ function showSetting(id) {
   const d = defOf(id); if (!d) return;
   const v = ST.set[id];
   $("#val-" + id).textContent = fmt(d, v);
+  if ($("#tv-" + id)) $("#tv-" + id).textContent = fmt(d, v);   // the TEST page turn numbers
   const r = $("#rng-" + id);
   if (v != null) { r.value = v; paintRange(r); }
 }
@@ -646,7 +654,7 @@ function gotSetting(id, v) {
 function renderChanges() {
   $("#changes").innerHTML = changes.length ? changes.map(c => {
     const d = new Date(c.t);
-    return `<div>${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}  ${esc(c.n)}: ${+c.from} â†’ <b style="color:var(--fg)">${+c.to}</b></div>`;
+    return `<div>${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}  ${esc(c.n)}: ${+c.from} → <b style="color:var(--fg)">${+c.to}</b></div>`;
   }).join("") : "<div>No changes yet</div>";
 }
 $$("[data-preset]").forEach(b => b.onclick = () => {
@@ -683,9 +691,7 @@ function renderMaze() {
 }
 $("#maze0").onclick = () => send("n0");
 $("#maze1").onclick = () => send("n1");
-$$("[data-teach]").forEach(b => b.onclick = () => { if (send("o" + b.dataset.teach)) toast("Readingâ€¦"); });
-$("#walls").onclick = () => send("k");
-$("#cell").onclick = () => send("c");
+$$("[data-teach]").forEach(b => b.onclick = () => { if (send("o" + b.dataset.teach)) toast("Reading…"); });
 $$("[data-turn]").forEach(b => b.onclick = () => send(b.dataset.turn));
 function gotResult(p) {
   const what = p[1];
@@ -693,38 +699,47 @@ function gotResult(p) {
     const name = ["FLOOR", "RED", "GREEN"][+p[2]];
     $("#teach-note").innerHTML = `<b>${name} taught:</b> R ${p[3]} G ${p[4]} B ${p[5]}. Check the LIVE page names it right.`;
     toast(name + " taught");
-  } else if (what === "WALLS") {
-    $("#walls-note").innerHTML = `Left <b>${(+p[2]).toFixed(1)}</b> cm, right <b>${(+p[3]).toFixed(1)}</b> cm â†’ SIDE = <b>${(+p[4]).toFixed(1)} cm</b> (saved).`;
-    ST.set[20] = +p[4]; showSetting(20);
-  } else if (what === "CELL") {
-    ST.lastCell = { target: +p[2], l: +p[3], r: +p[4], mm: +p[5] };
-    const diff = ST.lastCell.l - ST.lastCell.r;
-    $("#cell-note").innerHTML = `Asked for <b>${ST.lastCell.mm} mm</b> = ${ST.lastCell.target} pulses. Left wheel ${ST.lastCell.l}, right ${ST.lastCell.r}` +
-      (Math.abs(diff) > ST.lastCell.target * 0.03 ? ` (<b>${diff > 0 ? "left" : "right"} wheel did more</b>: if it curved with no walls, raise ENC_K or adjust TRIM).` : " (wheels matched).") +
-      ` Now measure how far it really went.`;
   } else if (what === "TURN") {
-    ST.lastTurn = { deg: +p[2], target: +p[3], l: +p[4], r: +p[5] };
-    const name = ST.lastTurn.deg === 90 ? "left 90" : ST.lastTurn.deg === -90 ? "right 90" : "180";
-    $("#turn-note").innerHTML = `Turned ${name}: ${ST.lastTurn.target} pulses each wheel (left ${ST.lastTurn.l}, right ${ST.lastTurn.r}). How far did it really turn?`;
+    // RESULT TURN letter leftPulses rightPulses
+    const name = { L: "LEFT", R: "RIGHT", B: "TURN AROUND" }[p[2]] || p[2];
+    $("#turn-note").innerHTML = `<b>${esc(name)} done</b> (wheels did ${+p[3]} and ${+p[4]} pulses). Too far? Press <b>−</b>. Too short? Press <b>+</b>. Then try again.`;
+  } else if (what === "PID") {
+    // RESULT PID samples worstCm why
+    const n = +p[2], worst = +p[3], why = { W: "a wall ahead", O: "an opening", X: "STOP" }[p[4]] || p[4];
+    const last = ST.graph.slice(-10).map(v => Math.abs(v / 10));
+    const end = last.length ? Math.max(...last) : 0;
+    const verdict = !n ? "No walls seen, so no PID to graph. Use a corridor with walls both sides."
+      : end <= 0.5 ? "<b style='color:var(--green)'>Steady:</b> it ends within 0.5 cm of the middle."
+      : "<b style='color:var(--yellow)'>Not settled:</b> still " + end.toFixed(1) + " cm off at the end. See the TUNE page.";
+    $("#pid-note").innerHTML = `${n} readings, worst ${worst.toFixed(1)} cm off the middle, stopped at ${esc(why)}. ${verdict}`;
+    drawGraph();
   }
 }
-// slip maths: it did (1 + slip) Ã— the right amount, and that came out as "actual".
-// To get "wanted" next time: (1 + newSlip) = (1 + slip) Ã— wanted / actual
-function newSlip(slip, wanted, actual) { return Math.round(((1 + slip / 100) * wanted / actual - 1) * 1000) / 10; }
-$("#cell-fix").onclick = () => {
-  const a = +$("#cell-mm").value;
-  if (!ST.lastCell) { toast("Run ONE CELL first"); return; }
-  if (!(a > 20)) { toast("Type how far it went, in mm"); return; }
-  const s = newSlip(ST.set[14] ?? 3, ST.lastCell.mm, a);
-  setValue(14, s); toast(`SLIP DRIVE â†’ ${defOf(14).min > s || s > defOf(14).max ? "out of range!" : s + " %"}`);
+
+// PID TEST graph: cm off the middle (up = closer to the RIGHT wall) for each loop
+$("#pidtest").onclick = () => {
+  if (!send("p")) return;
+  ST.graph = []; drawGraph();
+  $("#pid-note").textContent = "Driving…";
 };
-$("#turn-fix").onclick = () => {
-  const a = +$("#turn-deg").value;
-  if (!ST.lastTurn) { toast("Run a TURN first"); return; }
-  if (!(a > 10)) { toast("Type how far it turned, in degrees"); return; }
-  const s = newSlip(ST.set[15] ?? 14, Math.abs(ST.lastTurn.deg), a);
-  setValue(15, s); toast(`SLIP TURN â†’ ${defOf(15).min > s || s > defOf(15).max ? "out of range!" : s + " %"}`);
-};
+function drawGraph() {
+  const c = $("#pidgraph"), w = c.clientWidth || 300, h = 160;
+  c.width = w * devicePixelRatio; c.height = h * devicePixelRatio;
+  const g = c.getContext("2d"); g.scale(devicePixelRatio, devicePixelRatio);
+  const cm = ST.graph.map(v => v / 10);
+  const top = Math.max(2, ...cm.map(Math.abs)) * 1.15;           // never less than ±2 cm
+  const y = v => h / 2 - v / top * (h / 2 - 8);
+  g.font = "11px JetBrains Mono, monospace"; g.fillStyle = "#868c96";
+  g.strokeStyle = "#262b33"; g.lineWidth = 1;
+  for (const v of [-1, 1]) { g.beginPath(); g.moveTo(0, y(v)); g.lineTo(w, y(v)); g.stroke(); }   // ±1 cm lines
+  g.strokeStyle = "#35d97a"; g.beginPath(); g.moveTo(0, y(0)); g.lineTo(w, y(0)); g.stroke();      // the middle
+  g.fillText("+" + top.toFixed(1) + " cm", 4, 12); g.fillText("-" + top.toFixed(1) + " cm", 4, h - 4);
+  if (cm.length < 2) return;
+  g.strokeStyle = "#ff7a1a"; g.lineWidth = 2; g.beginPath();
+  cm.forEach((v, i) => { const x = i / (cm.length - 1) * w; i ? g.lineTo(x, y(v)) : g.moveTo(x, y(v)); });
+  g.stroke();
+}
+drawGraph();
 $("#cmdform").addEventListener("submit", e => { e.preventDefault(); const v = $("#cmdin").value.trim(); if (v) send(v); $("#cmdin").value = ""; });
 
 /* ================= DRIVE (hold to move) ================= */
@@ -751,56 +766,17 @@ $("#next").onclick = () => send("j");
 $("#step").onclick = () => setValue(19, ST.step ? 0 : 1);
 function renderStep() { $("#step").textContent = "STEP: " + (ST.step ? "ON" : "OFF"); $("#step").classList.toggle("on", !!ST.step); }
 $("#newmaze").onclick = () => {
-  if (!confirm("Forget the saved map? The next run explores from scratch.")) return;
-  if (send("e")) { ST.cells = {}; ST.red = null; ST.at = null; drawMap(); }
+  if (!confirm("Forget the saved route? The next run explores from scratch.")) return;
+  send("e");
 };
-$("#getmap").onclick = () => { ST.cells = {}; ST.red = null; drawMap(); send("m"); };
 
-function drawMap() {
-  const cv = $("#map"), box = cv.parentElement;
-  const W = box.clientWidth, H = box.clientHeight; if (!W) return;
-  const dpr = window.devicePixelRatio || 1;
-  cv.width = W * dpr; cv.height = H * dpr;
-  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  // which cells to show: everything seen, the start (6,6), the robot, plus one cell around
-  const pts = Object.keys(ST.cells).map(k => k.split(",").map(Number));
-  pts.push([6, 6]); if (ST.at) pts.push([ST.at.x, ST.at.y]);
-  let x0 = Math.min(...pts.map(p => p[0])) - 1, x1 = Math.max(...pts.map(p => p[0])) + 1;
-  let y0 = Math.min(...pts.map(p => p[1])) - 1, y1 = Math.max(...pts.map(p => p[1])) + 1;
-  const n = Math.max(x1 - x0 + 1, y1 - y0 + 1, 4);
-  const s = (Math.min(W, H) - 16) / n;
-  const ox = (W - s * (x1 - x0 + 1)) / 2, oy = (H - s * (y1 - y0 + 1)) / 2;
-  const px = x => ox + (x - x0) * s, py = y => oy + (y1 - y) * s;     // North is up
-  // grid dots
-  g.fillStyle = "#262b33";
-  for (let x = x0; x <= x1 + 1; x++) for (let y = y0 - 1; y <= y1; y++) g.fillRect(px(x) - 1.5, py(y) - 1.5, 3, 3);
-  // cells
-  const pad = (x, y, col) => { g.fillStyle = col; g.fillRect(px(x) + 3, py(y) + 3, s - 6, s - 6); };
-  for (const k in ST.cells) { const [x, y] = k.split(",").map(Number); pad(x, y, "#191d23"); }
-  pad(6, 6, "rgba(53,217,122,.35)");
-  if (ST.red) pad(ST.red.x, ST.red.y, "rgba(255,61,61,.4)");
-  // walls
-  g.strokeStyle = "#ff7a1a"; g.lineWidth = Math.max(3, s / 9); g.lineCap = "round";
-  for (const k in ST.cells) {
-    const [x, y] = k.split(",").map(Number), w = ST.cells[k];
-    const L = px(x), R = px(x) + s, T = py(y), B = py(y) + s;
-    g.beginPath();
-    if (w & 1) { g.moveTo(L, T); g.lineTo(R, T); }
-    if (w & 2) { g.moveTo(R, T); g.lineTo(R, B); }
-    if (w & 4) { g.moveTo(L, B); g.lineTo(R, B); }
-    if (w & 8) { g.moveTo(L, T); g.lineTo(L, B); }
-    g.stroke();
-  }
-  // robot arrow
-  if (ST.at) {
-    const cx = px(ST.at.x) + s / 2, cy = py(ST.at.y) + s / 2, a = ST.at.f * Math.PI / 2;
-    g.save(); g.translate(cx, cy); g.rotate(a);
-    g.fillStyle = "#ffc83d"; g.beginPath();
-    g.moveTo(0, -s * 0.3); g.lineTo(s * 0.22, s * 0.22); g.lineTo(-s * 0.22, s * 0.22); g.closePath(); g.fill();
-    g.restore();
-  }
+// the way home = this run's route backwards, with L and R swapped
+function homeOf(route) { return [...route].reverse().map(c => ({ L: "R", R: "L" }[c] || c)).join(""); }
+function renderRoute() {
+  $("#path").textContent = ST.path || "-";
+  $("#homepath").textContent = homeOf(ST.path) || "-";
+  $("#saved").textContent = ST.saved || "-";
 }
-window.addEventListener("resize", drawMap);
 
 function gotReport(p) {
   const [, result, secs, cells, turns, shortcut, lostFlag] = p;
@@ -813,11 +789,11 @@ function gotReport(p) {
   $("#report").innerHTML = `<div class="result" style="color:${col}">${esc(result)}</div>
     <div class="report">
       <div class="tile"><span class="k">TIME</span><span class="big">${(+secs).toFixed(1)}s</span></div>
-      <div class="tile"><span class="k">CELLS</span><span class="big">${+cells}</span></div>
+      <div class="tile"><span class="k">STOPS</span><span class="big">${+cells}</span></div>
       <div class="tile"><span class="k">TURNS</span><span class="big">${+turns}</span></div>
       <div class="tile"><span class="k">RUN</span><span class="big" style="font-size:16px">${+shortcut ? "SHORTCUT" : "EXPLORE"}</span></div>
     </div>
-    <div>${say}${+lostFlag ? " It went into LOST mode on the way (the map stopped making sense), so it used the left-hand rule." : ""}</div>`;
+    <div>${say}${+lostFlag ? " It went into LOST mode on the way (the route memory said a way that was blocked), so it used the left-hand rule." : ""}</div>`;
   const runs = store.get("runs", []);
   runs.unshift({ t: Date.now(), result, secs: +secs, cells: +cells, shortcut: +shortcut, speed: ST.set[1] });
   runs.length = Math.min(runs.length, 20); store.put("runs", runs); renderRuns();
@@ -825,7 +801,7 @@ function gotReport(p) {
 }
 function renderRuns() {
   const runs = store.get("runs", []);
-  $("#runs").innerHTML = runs.map(r => `<div>${new Date(r.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}  ${esc(r.result)}  ${r.secs.toFixed(1)}s  ${r.cells} cells  ${r.shortcut ? "shortcut" : "explore"}  speed ${r.speed ?? "?"}</div>`).join("");
+  $("#runs").innerHTML = runs.map(r => `<div>${new Date(r.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}  ${esc(r.result)}  ${r.secs.toFixed(1)}s  ${r.cells} stops  ${r.shortcut ? "shortcut" : "explore"}  speed ${r.speed ?? "?"}</div>`).join("");
 }
 
 /* ================= tabs ================= */
@@ -834,11 +810,10 @@ $$("nav button").forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
   $$("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
   $$(".page").forEach(pg => pg.hidden = pg.id !== "p-" + tab);
-  if (tab === "run") drawMap();
 });
 $("#connect").onclick = connect;
 
-buildTune(); renderChanges(); renderMaze(); renderStep(); renderRuns(); drawMap();
+buildTune(); renderChanges(); renderMaze(); renderStep(); renderRuns(); renderRoute();
 </script>
 </body>
 </html>
