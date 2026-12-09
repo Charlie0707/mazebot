@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* MazeBot v10 app: talks to sketch v10 (two steering loops: wall PID picks the angle, encoders hold it; the gyro squares it up at every stop; TEST page = the test ladder 0-7; whole-run graph). Five pages: DRIVE, LIVE, TUNE, TEST, RUN.
+/* MazeBot v10 app: talks to sketch v10 (v9 + BRAKE POWER 23 and TURN BRAKE ms 24, finer sliders) (two steering loops: wall PID picks the angle, encoders hold it; TEST page = the test ladder 0-5; whole-run graph). Five pages: DRIVE, LIVE, TUNE, TEST, RUN.
    Same colours as the robot: orange deck, black base, green / red maze pads. */
 :root {
   --bg: #0b0d10; --panel: #13161b; --panel-2: #191d23; --line: #262b33;
@@ -130,7 +130,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .stat:empty { display: none; }
 .stat.pass { color: var(--green); border-color: rgba(53,217,122,.5); }
 .stat.fail { color: var(--red); border-color: rgba(255,61,61,.6); }
-.ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .ladder div { text-align: center; font-family: var(--f-mono); font-size: 11px; padding: 6px 2px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line); color: var(--dim); }
 .ladder div.pass { color: var(--green); border-color: rgba(53,217,122,.5); }
 .ladder div.fail { color: var(--red); border-color: rgba(255,61,61,.6); }
@@ -197,7 +197,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       <div class="tile"><span class="k">LEFT PULSES</span><span class="big" id="encl">--</span></div>
       <div class="tile"><span class="k">RIGHT PULSES</span><span class="big" id="encr">--</span></div>
       <div class="tile"><span class="k">BATTERY</span><span class="big" id="volts">--</span></div>
-      <div class="tile"><span class="k">GYRO (OFF SQUARE)</span><span class="big" id="gyrolive">--</span></div>
     </div>
     <div class="note">Battery: <span style="color:var(--green)">green over 7.4 V</span>, <span style="color:var(--yellow)">yellow 7.0 to 7.4</span>, <span style="color:var(--red)">red under 7.0 (it won't start a run)</span>.</div>
   </div>
@@ -283,28 +282,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   </div>
 
   <div class="card step" data-step="2">
-    <h2>2 · GYRO <span class="stat" id="st-2"></span></h2>
-    <div class="note">Three checks before the robot is allowed to trust the gyro. Do all three.
-      <br><b>STILL:</b> on the floor, don't touch it for 6 s. <b>PASS: moves under 0.5°.</b>
-      <br><b>SHAKE:</b> hold it up, wheels in the air: the motors run 5 s but it isn't turning. <b>PASS: under 1°.</b>
-      <br><b>HAND 90:</b> push it against a book. Press, wait 1 s, then turn it <b>90° RIGHT by hand</b> to the book's other edge and hold it still.
-      <b>PASS: reads 89 to 91.</b></div>
-    <div class="row">
-      <button class="btn org" data-gyro="y">STILL</button>
-      <button class="btn org" data-gyro="y1">SHAKE</button>
-      <button class="btn org" data-gyro="h">HAND 90</button>
-    </div>
-    <div class="tiles">
-      <div class="tile"><span class="k">STILL</span><span class="big" id="gy-y">--</span></div>
-      <div class="tile"><span class="k">SHAKE</span><span class="big" id="gy-y1">--</span></div>
-      <div class="tile"><span class="k">HAND 90</span><span class="big" id="gy-h">--</span></div>
-    </div>
-    <div class="note" id="gyro-note">The gyro is the GY-9250 (I2C, same 4 wires as before). It only measures how far it has TURNED, so these tests check it measures right.</div>
-    <div class="row" id="gyro-fix" hidden><button class="btn go" id="gyro-apply">APPLY</button></div>
-  </div>
-
-  <div class="card step" data-step="3">
-    <h2>3 · TURNS <span class="stat" id="st-3"></span></h2>
+    <h2>2 · TURNS <span class="stat" id="st-2"></span></h2>
     <div class="row">
       <button class="btn" data-turn="l">LEFT</button>
       <button class="nudge" data-nudge="13" data-dir="-1" aria-label="left turn less">−</button>
@@ -321,38 +299,17 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       <button class="btn" data-turn="b">TURN AROUND</button>
       <button class="btn" data-turn="l4">4 LEFTS</button>
     </div>
-    <div class="note" id="turn-note">Line it up with a tile edge and press LEFT (it sits still for half a second first: the gyro is learning).
-      The gyro then says how many degrees the turn REALLY was. Too far? <b>−</b>. Too short? <b>+</b>. Same for RIGHT.
-      Each tap = 1 pulse (about half a degree). Then <b>4 LEFTS</b>: small errors add up 4 times, so it shows them.
-      <b>PASS: each turn within 1.5° of 90.</b> The squaring fixes what's left, but the closer the turns, the fewer nudges.</div>
-    <div class="row" id="turn-fix" hidden><button class="btn go" id="turn-apply">APPLY</button></div>
+    <div class="note" id="turn-note">Line it up with a tile edge and press LEFT. Too far? <b>−</b>. Too short? <b>+</b>. Same for RIGHT.
+      Each tap = 2 pulses (about 1°). Then <b>4 LEFTS</b>: small errors add up 4 times, so it shows them.
+      <b>PASS: after 4 lefts it faces the same way it started.</b></div>
     <div class="row">
-      <button class="btn" data-pass="3">SQUARE</button>
-      <button class="btn" data-fail="3">NOT SQUARE</button>
+      <button class="btn" data-pass="2">SQUARE</button>
+      <button class="btn" data-fail="2">NOT SQUARE</button>
     </div>
   </div>
 
-  <div class="card step" data-step="4">
-    <h2>4 · SQUARE UP <span class="stat" id="st-4"></span></h2>
-    <div class="note"><b>Put it SQUARE in a corridor, or on a tile line, with room to turn.</b> Press SQUARE TEST. When it says
-      <b>"Twist it NOW"</b> you have 4 s to twist it about 10° by hand (either way) and let go. It nudges itself square, does one LEFT,
-      and squares up again. <b>PASS: square within SQUARE DEG (TUNE page) after the nudges AND after the turn.</b> Check it by eye too.</div>
-    <button class="btn org" id="t-square">SQUARE TEST</button>
-    <div class="tiles">
-      <div class="tile"><span class="k">TWISTED</span><span class="big" id="sq-0">--</span></div>
-      <div class="tile"><span class="k">AFTER NUDGES</span><span class="big" id="sq-1">--</span></div>
-      <div class="tile"><span class="k">TURN LANDED</span><span class="big" id="sq-2">--</span></div>
-      <div class="tile"><span class="k">AT THE END</span><span class="big" id="sq-3">--</span></div>
-    </div>
-    <div class="note" id="square-note">Degrees off square: + = pointing right, − = pointing left.</div>
-    <div class="row">
-      <button class="btn" data-pass="4">LOOKS SQUARE</button>
-      <button class="btn" data-fail="4">NOT SQUARE</button>
-    </div>
-  </div>
-
-  <div class="card step" data-step="5">
-    <h2>5 · ONE CORRIDOR <span class="stat" id="st-5"></span></h2>
+  <div class="card step" data-step="3">
+    <h2>3 · ONE CORRIDOR <span class="stat" id="st-3"></span></h2>
     <div class="note"><b>A long straight corridor of the real maze, a little off centre.</b> It drives to the end like a run.
       <b>PASS: never more than 2 cm off the middle, and it never touches a wall.</b> Pass at SPEED first, then at FAST.</div>
     <div class="row">
@@ -361,13 +318,12 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     </div>
     <canvas class="graph" id="g-pid" height="160"></canvas>
     <div class="note" id="pid-note"><span style="color:var(--orange)">Orange = cm off the middle</span> (up = closer to the RIGHT wall).
-      <span style="color:var(--blue)">Blue = which way it points</span> (encoders: the angle the walls asked for).
-      <span style="color:var(--purple)">Purple = the gyro</span> (degrees off square). Blue and purple should look alike: if they split apart, a wheel is slipping.</div>
-    <div class="row"><button class="btn" data-fail="5">IT TOUCHED A WALL</button></div>
+      <span style="color:var(--blue)">Blue = which way it points</span> (the angle the walls asked for).</div>
+    <div class="row"><button class="btn" data-fail="3">IT TOUCHED A WALL</button></div>
   </div>
 
-  <div class="card step" data-step="6">
-    <h2>6 · STEP RUN <span class="stat" id="st-6"></span></h2>
+  <div class="card step" data-step="4">
+    <h2>4 · STEP RUN <span class="stat" id="st-4"></span></h2>
     <div class="note">A real run on the maze, but it <b>waits at every stop</b> until you press NEXT. Check each choice on the RUN page
       (WHAT IT'S THINKING). <b>PASS: it gets to red and back, every choice right.</b></div>
     <div class="row">
@@ -375,16 +331,15 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       <button class="btn" id="t-next">NEXT</button>
     </div>
     <div class="row">
-      <button class="btn" data-pass="6">ALL CHOICES RIGHT</button>
-      <button class="btn" data-fail="6">A WRONG CHOICE</button>
+      <button class="btn" data-pass="4">ALL CHOICES RIGHT</button>
+      <button class="btn" data-fail="4">A WRONG CHOICE</button>
     </div>
   </div>
 
-  <div class="card step" data-step="7">
-    <h2>7 · FULL RUN <span class="stat" id="st-7"></span></h2>
-    <div class="note">The real thing: green → red → green, parked. <b>Place it STRAIGHT on green:</b> that is what "square" means for the whole run.
-      <b>PASS: the run report says HOME.</b> Then do it again: the second run uses the saved route at FAST speed.
-      Reliable = it works 10 runs in a row, not once.</div>
+  <div class="card step" data-step="5">
+    <h2>5 · FULL RUN <span class="stat" id="st-5"></span></h2>
+    <div class="note">The real thing: green → red → green, parked. <b>PASS: the run report says HOME.</b>
+      Then do it again: the second run uses the saved route at FAST speed.</div>
     <button class="btn go" id="t-fullrun">START FULL RUN</button>
   </div>
 
@@ -436,8 +391,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <h2>WHOLE-RUN GRAPH</h2>
     <canvas class="graph" id="g-run" height="180"></canvas>
     <div class="note" id="run-graph-note"><span style="color:var(--orange)">Orange = cm off the middle</span>,
-      <span style="color:var(--blue)">blue = which way it points</span> (encoders, from the start of each drive),
-      <span style="color:var(--purple)">purple = gyro, degrees off square</span>. Gaps = no walls. Each grey tick is a stop or junction.
+      <span style="color:var(--blue)">blue = which way it points</span>. Gaps = no walls. Each grey tick is a stop or junction.
       Use this to see exactly where it went wrong, and screenshot it for the presentation (tuning data).</div>
   </div>
 </section>
@@ -549,36 +503,13 @@ const DEFS = [
     when: "the MOTOR TEST says so (press APPLY TRIM there)." },
 
   { g: "TURNS", id: 13, n: "LEFT TURN", min: 50, max: 300, step: 1,
-    what: "Encoder pulses for a LEFT 90. Turn around = two of these. Starts at 130. The TURNS test (gyro) works out the right number.",
+    what: "Encoder pulses for a LEFT 90. Turn around = two of these. Starts at 130.",
     up: "Turns further.", dn: "Turns less.",
-    when: "the TURNS test says the left is not 90 (TEST page has − / + and APPLY for this)." },
+    when: "the left turns land short or long (TEST page has − / + for this)." },
   { g: "TURNS", id: 15, n: "RIGHT TURN", min: 50, max: 300, step: 1,
     what: "Encoder pulses for a RIGHT 90. Starts at 130. (The encoder loop also uses LEFT + RIGHT TURN to know how many pulses make one degree.)",
     up: "Turns further.", dn: "Turns less.",
-    when: "the TURNS test says the right is not 90." },
-
-  { g: "SQUARING UP (gyro)", id: 25, n: "SQUARE DEG", min: 0, max: 5, step: 0.1,
-    what: "At every stop, and after every turn, the gyro checks it is square with the maze. Further off than this = it nudges itself straight. 0 = squaring OFF (drives like v9). Starts at 1.5.",
-    up: "Fewer nudges (faster), a little less square.",
-    dn: "Squarer, but more nudges. Under 1 it may hunt back and forth.",
-    when: "the SQUARE TEST hunts back and forth (up), or turns still land crooked (down)." },
-  { g: "SQUARING UP (gyro)", id: 26, n: "NUDGE POWER", min: 30, max: 220, step: 1,
-    what: "Motor power for one nudge. It starts from standing still, so it needs more than CRAWL: at least the MOTOR TEST start power + 15. Starts at 90.",
-    up: "Bigger nudges: gets square in fewer, but can overshoot.",
-    dn: "Smaller nudges. Too low = the wheels don't move at all.",
-    when: "the SQUARE TEST uses lots of nudges or can't move (up), or it overshoots back and forth (down)." },
-  { g: "SQUARING UP (gyro)", id: 27, n: "NUDGE ms", min: 5, max: 150, step: 1,
-    what: "How long one nudge is. A robot far off gets up to 3 x this. Starts at 40.",
-    up: "Bigger nudges.", dn: "Smaller, finer nudges.",
-    when: "the same as NUDGE POWER: try this one for fine changes." },
-  { g: "SQUARING UP (gyro)", id: 28, n: "GYRO SCALE %", min: 80, max: 120, step: 0.1,
-    what: "Corrects the gyro's degrees. The HAND 90 test works it out (it read 87 for a real 90 → 103.4). Starts at 100.",
-    up: "The gyro reads MORE degrees for the same turn.", dn: "Reads fewer degrees.",
-    when: "HAND 90 doesn't read 89 to 91 (press APPLY there)." },
-  { g: "SQUARING UP (gyro)", id: 29, n: "GYRO DIRECTION", min: -1, max: 1, step: 2,
-    what: "+1 or −1: which way round the gyro is mounted. It fixes itself on the first turn if it's wrong (the LIVE page says so).",
-    up: "+1.", dn: "−1.",
-    when: "HAND 90 reads a MINUS number (press APPLY there)." },
+    when: "the right turns land short or long." },
 
   { g: "DISTANCE MATHS", id: 11, n: "WHEEL mm", min: 25, max: 60, step: 0.05,
     what: "Tire diameter. One wheel turn rolls π × this.",
@@ -689,16 +620,13 @@ function onRobotLine(ln) {
   const k = p[0];
   if (k !== "L" && k !== "G" && k !== "GSTART") rawLine(ln);
   if (k === "GSTART") { newGraph(); return; }
-  if (k === "G") {   // G error heading gyro  (all x 10; error 999 = no walls, gyro 999 = no gyro)
-    const y = p[3] == null || +p[3] === 999 ? null : +p[3] / 10;
-    if (ST.graphFor === "hand") { if (y != null) $("#gy-h").textContent = y.toFixed(1) + "°"; return; }
-    ST.graph.pts.push({ e: +p[1] === 999 ? null : +p[1] / 10, h: +p[2] / 10, y });
+  if (k === "G") {   // G error heading  (both x 10; error 999 = no walls)
+    ST.graph.pts.push({ e: +p[1] === 999 ? null : +p[1] / 10, h: +p[2] / 10 });
     queueGraph(); return;
   }
   if (k === "T" && ST.graph.for === "run") { ST.graph.marks.push(ST.graph.pts.length); queueGraph(); }
   if (k === "L" && p.length >= 11) {
-    ST.live = { l: +p[1], f: +p[2], r: +p[3], pl: +p[4], pr: +p[5], v: +p[6], cr: +p[7], cg: +p[8], cb: +p[9], c: p[10],
-                gy: p[11] == null || +p[11] === 999 ? null : +p[11] };
+    ST.live = { l: +p[1], f: +p[2], r: +p[3], pl: +p[4], pr: +p[5], v: +p[6], cr: +p[7], cg: +p[8], cb: +p[9], c: p[10] };
     renderLive();
   } else if (k === "T") {
     think(ln.slice(2));
@@ -749,7 +677,6 @@ function renderLive() {
   $("#verdict").textContent = word; $("#verdict").style.color = col;
   $("#rgb").textContent = `R ${L.cr}  G ${L.cg}  B ${L.cb}`;
   $("#encl").textContent = L.pl; $("#encr").textContent = L.pr;
-  $("#gyrolive").textContent = L.gy == null ? "none" : (L.gy > 0 ? "+" : "") + L.gy.toFixed(1) + "°";
   $("#volts").textContent = L.v.toFixed(2) + " V";
   $("#volts").style.color = `var(--${{ good: "green", mid: "yellow", bad: "red" }[battClass(L.v)]})`;
   $("#batt").textContent = L.v.toFixed(2) + " V";
@@ -762,7 +689,7 @@ function think(text) {
   const html = ST.thoughts.map(s => `<div>${esc(s)}</div>`).join("");
   $("#l-feed").innerHTML = html; $("#r-feed").innerHTML = html;
   if (/^(EXPLORE|SHORTCUT) run/.test(text)) { ST.path = ""; renderRoute(); }
-  if (/^(Battery under|Teach FLOOR|STUCK|STOP pressed|RED found|Gyro|Twist it)/.test(text)) toast(text);
+  if (/^(Battery under|Teach FLOOR|STUCK|STOP pressed|RED found)/.test(text)) toast(text);
 }
 function rawLine(s) {
   ST.raw.unshift(s); ST.raw.length = Math.min(ST.raw.length, 60);
@@ -879,12 +806,12 @@ $("#maze1").onclick = () => send("n1");
 $$("[data-teach]").forEach(b => b.onclick = () => { if (send("o" + b.dataset.teach)) toast("Reading…"); });
 $$("[data-turn]").forEach(b => b.onclick = () => send(b.dataset.turn));
 
-/* ---------- the ladder: 0 MOTORS, 1 STRAIGHT, 2 GYRO, 3 TURNS, 4 SQUARE, 5 CORRIDOR, 6 STEP RUN, 7 FULL RUN ---------- */
-const STEP_NAMES = ["MOTORS", "STRAIGHT", "GYRO", "TURNS", "SQUARE", "CORRIDOR", "STEP RUN", "FULL RUN"];
-let ladder = store.get("ladder10", {});    // step -> "pass" / "fail" (v10 has 8 steps: a new key)
+/* ---------- the ladder: 0 MOTORS, 1 STRAIGHT, 2 TURNS, 3 CORRIDOR, 4 STEP RUN, 5 FULL RUN ---------- */
+const STEP_NAMES = ["MOTORS", "STRAIGHT", "TURNS", "CORRIDOR", "STEP RUN", "FULL RUN"];
+let ladder = store.get("ladder", {});      // step -> "pass" / "fail"
 function mark(step, ok, why) {
   ladder[step] = ok ? "pass" : "fail";
-  store.put("ladder10", ladder); renderLadder();
+  store.put("ladder", ladder); renderLadder();
   if (why) toast(`${STEP_NAMES[step]}: ${ok ? "PASS" : "FAIL"}`);
 }
 function renderLadder() {
@@ -901,7 +828,7 @@ function renderLadder() {
 }
 $("#ladder-reset").onclick = () => {
   if (!confirm("Clear every PASS / FAIL and start the ladder from step 0?")) return;
-  ladder = {}; store.put("ladder10", ladder); renderLadder();
+  ladder = {}; store.put("ladder", ladder); renderLadder();
 };
 $$("[data-pass]").forEach(b => b.onclick = () => mark(+b.dataset.pass, true, true));
 $$("[data-fail]").forEach(b => b.onclick = () => mark(+b.dataset.fail, false, true));
@@ -917,22 +844,6 @@ $$("[data-pid]").forEach(b => b.onclick = () => {
 });
 $("#t-steprun").onclick = () => { if (!LIVE.char) { toast("Connect first"); return; } setValue(19, 1); setTimeout(() => { startGraphFor("run"); send("g"); }, 400); };
 $("#t-next").onclick = () => send("j");
-$$("[data-gyro]").forEach(b => b.onclick = () => {
-  if (!send(b.dataset.gyro)) return;
-  $("#gy-" + b.dataset.gyro).textContent = "…";
-  if (b.dataset.gyro === "h") { startGraphFor("hand"); $("#gyro-note").textContent = "Wait 1 s, then turn it 90° RIGHT by hand and hold it still…"; }
-  else $("#gyro-note").textContent = b.dataset.gyro === "y" ? "Don't touch it for 6 s…" : "Wheels in the air: motors on for 5 s…";
-});
-$("#t-square").onclick = () => { if (send("q")) { [0, 1, 2, 3].forEach(i => $("#sq-" + i).textContent = "…"); $("#square-note").textContent = "Learning square… then twist it when it says NOW."; } };
-
-// the gyro step passes when STILL, SHAKE and HAND 90 have all passed
-ST.gyroPass = store.get("gyroPass", {});
-function gyroDone(test, ok) {
-  ST.gyroPass[test] = ok; store.put("gyroPass", ST.gyroPass);
-  if (!ok) mark(2, false);
-  else if (ST.gyroPass.y && ST.gyroPass.y1 && ST.gyroPass.h) mark(2, true, true);
-}
-const sgn = v => (v > 0 ? "+" : "") + (+v).toFixed(1) + "°";
 $("#t-fullrun").onclick = () => { if (!LIVE.char) { toast("Connect first"); return; } setValue(19, 0); setTimeout(() => { startGraphFor("run"); send("g"); }, 400); };
 
 function gotResult(p) {
@@ -956,8 +867,7 @@ function gotResult(p) {
     $("#motor-note").innerHTML = `Start power: left <b>${sL}</b>, right <b>${sR}</b>. At SPEED for 2 s: left <b>${pL}</b>, right <b>${pR}</b> pulses.<br>` +
       (ok ? `<b style="color:var(--green)">PASS:</b> only ${Math.abs(diff).toFixed(1)}% apart.`
           : `<b style="color:var(--yellow)">The ${weak} motor is ${Math.abs(diff).toFixed(0)}% slower.</b> First spin that wheel by hand: if it drags or rubs, fix that. Then press <b>APPLY TRIM</b> (sets TRIM to ${trim}) and test again.`) +
-      (crawl != null && crawl < low ? `<br><b style="color:var(--yellow)">CRAWL is ${crawl}: set it to at least ${low}</b> (the weaker motor starts at ${Math.max(sL, sR)}; on the floor it needs more).` : "") +
-      (ST.set[26] != null && ST.set[26] < Math.max(sL, sR) + 15 ? `<br><b style="color:var(--yellow)">NUDGE POWER is ${ST.set[26]}: set it to at least ${Math.max(sL, sR) + 15}</b> so a nudge can move it from standing still.` : "");
+      (crawl != null && crawl < low ? `<br><b style="color:var(--yellow)">CRAWL is ${crawl}: set it to at least ${low}</b> (the weaker motor starts at ${Math.max(sL, sR)}; on the floor it needs more).` : "");
     $("#motor-fix").hidden = ok;
     mark(0, ok);
   } else if (what === "STRAIGHT") {
@@ -968,80 +878,11 @@ function gotResult(p) {
       <br>If it curved: run the MOTOR TEST again, then raise ENC_K. If it wiggled fast: lower ENC_K.`;
     drawAll();
   } else if (what === "TURN") {
-    // RESULT TURN letter leftPulses rightPulses times gyroDegrees (+ = right, 999 = no gyro)
-    const letter = p[2], times = +p[5] || 1, deg = p[6] == null ? 999 : +p[6];
-    const name = times > 1 ? times + " LEFTS" : ({ L: "LEFT", R: "RIGHT", B: "TURN AROUND" }[letter] || letter);
-    let html = `<b>${esc(name)} done</b> (wheels did ${+p[3]} and ${+p[4]} pulses). `;
-    $("#turn-fix").hidden = true;
-    if (deg === 999) {
-      html += "No gyro reading: judge it by eye. Too far? <b>−</b>. Too short? <b>+</b>.";
-    } else {
-      // one 90 turn, in degrees: a left reads minus, turn around = 2 lefts
-      const per = letter === "R" ? deg / times : -deg / (letter === "B" ? 2 * times : times);
-      const id = letter === "R" ? 15 : 13, now = ST.set[id];
-      const ok = Math.abs(per - 90) <= 1.5;
-      html += `The gyro says each ${letter === "R" ? "right" : "left"} was <b>${per.toFixed(1)}°</b>. ` +
-        (ok ? `<b style="color:var(--green)">PASS:</b> within 1.5° of 90.`
-            : `<b style="color:var(--yellow)">${per > 90 ? "Too far" : "Too short"}.</b>`);
-      if (per < 30) html += " That's tiny: did it really turn? Check HAND 90 (step 2) first.";
-      else if (!ok && now != null) {
-        ST.turnFix = { id, v: Math.round(now * 90 / per) };
-        html += ` ${id === 13 ? "LEFT" : "RIGHT"} TURN ${now} → <b>${ST.turnFix.v}</b> should make it 90. Press APPLY, then test again.`;
-        $("#turn-fix").hidden = false;
-      }
-      if (times > 1) html += ` (${times} turns added up to ${Math.abs(deg).toFixed(1)}°.)`;
-    }
-    $("#turn-note").innerHTML = html;
-  } else if (what === "GYRO") {
-    // RESULT GYRO chipId degreesMoved glitches shake
-    const chip = +p[2], moved = +p[3], gl = +p[4], shake = +p[5] === 1, test = shake ? "y1" : "y";
-    const limit = shake ? 1 : 0.5, ok = chip > 0 && Math.abs(moved) < limit && gl === 0;
-    $("#gy-" + test).textContent = chip ? sgn(moved) : "NONE";
-    $("#gy-" + test).style.color = ok ? "var(--green)" : "var(--red)";
-    $("#gyro-note").innerHTML = !chip ? "<b style='color:var(--red)'>No gyro found.</b> Check its 4 wires: VCC, GND, SDA (A4), SCL (A5). Runs still work on the encoders only."
-      : `${shake ? "SHAKE" : "STILL"}: moved <b>${moved.toFixed(2)}°</b> in 5 s, ${gl} bad readings (chip ID ${chip}). ` +
-        (ok ? "<b style='color:var(--green)'>PASS.</b>"
-         : gl ? "<b style='color:var(--red)'>Bad readings:</b> a loose wire. Press the gyro's 4 wires in and tape them down."
-         : shake ? "<b style='color:var(--yellow)'>Motor shake fools it:</b> mount the gyro tighter (foam tape under it, screws snug) and keep its wires away from the motor wires."
-         : "<b style='color:var(--yellow)'>It drifts:</b> let the robot warm up 1 minute (switched on), then test again.");
-    if (chip) gyroDone(test, ok); else mark(2, false);
-  } else if (what === "HAND") {
-    // RESULT HAND degrees
-    const deg = +p[2], now = ST.set[28] || 100, dir = ST.set[29] || 1;
-    $("#gy-h").textContent = sgn(deg);
-    $("#gyro-fix").hidden = true;
-    if (Math.abs(deg) < 45) {
-      $("#gyro-note").innerHTML = `It only saw <b>${deg.toFixed(1)}°</b>. Turn it a full 90° and hold it still for 2 s.`;
-      $("#gy-h").style.color = "var(--red)";
-    } else {
-      const ok = Math.abs(Math.abs(deg) - 90) <= 1;
-      const scale = Math.round(now * 90 / Math.abs(deg) * 10) / 10;
-      ST.gyroFix = { scale: ok ? null : scale, dir: deg < 0 ? -dir : null };
-      $("#gy-h").style.color = ok && deg > 0 ? "var(--green)" : "var(--yellow)";
-      $("#gyro-note").innerHTML = `HAND 90 read <b>${deg.toFixed(1)}°</b>. ` +
-        (deg < 0 ? "<b style='color:var(--yellow)'>It reads backwards</b> (a right turn should be +). APPLY flips GYRO DIRECTION. " : "") +
-        (ok ? (deg > 0 ? "<b style='color:var(--green)'>PASS.</b>" : "")
-            : `<b style='color:var(--yellow)'>Off by ${(Math.abs(deg) - 90).toFixed(1)}°.</b> APPLY sets GYRO SCALE ${now} → <b>${scale}</b>. Then do HAND 90 again.`);
-      $("#gyro-fix").hidden = ok && deg > 0;
-      gyroDone("h", ok && deg > 0);
-    }
-  } else if (what === "SQUARE") {
-    // RESULT SQUARE twisted afterNudges afterTurn end nudges
-    const [tw, an, at, end, n] = p.slice(2, 7).map(Number);
-    const tol = (ST.set[25] ?? 1.5) + 0.5;
-    [tw, an, at, end].forEach((v, i) => {
-      $("#sq-" + i).textContent = sgn(v);
-      if (i !== 0 && i !== 2) $("#sq-" + i).style.color = Math.abs(v) <= tol ? "var(--green)" : "var(--red)";
-    });
-    const ok = Math.abs(an) <= tol && Math.abs(end) <= tol;
-    let why = ok ? `<b style="color:var(--green)">PASS</b> with ${n} nudges. Check by eye it really is square, then press LOOKS SQUARE.`
-      : Math.abs(tw) < 3 ? "You didn't twist it much: twist about 10° when it says NOW."
-      : n === 0 ? "<b style='color:var(--yellow)'>It never nudged.</b> SQUARE DEG may be 0, or it thought the gyro was wrong (over 25° off). Run the GYRO step again."
-      : n >= 15 ? "<b style='color:var(--yellow)'>15 nudges and still not square:</b> the nudges are too small. Raise NUDGE POWER by 10."
-      : "<b style='color:var(--yellow)'>It stopped nudging early:</b> it got further off, so the gyro may read backwards. Do HAND 90 (step 2).";
-    if (Math.abs(at) > 3) why += ` The turn itself landed ${sgn(at)} off: tune it in step 3 (the squaring fixed it, but it costs time).`;
-    $("#square-note").innerHTML = `Degrees off square (+ = right). ${why}`;
-    if (!ok) mark(4, false);
+    // RESULT TURN letter leftPulses rightPulses times
+    const times = +p[5] || 1;
+    const name = times > 1 ? times + " LEFTS" : ({ L: "LEFT", R: "RIGHT", B: "TURN AROUND" }[p[2]] || p[2]);
+    $("#turn-note").innerHTML = `<b>${esc(name)} done</b> (wheels did ${+p[3]} and ${+p[4]} pulses). Too far? <b>−</b>. Too short? <b>+</b>.` +
+      (times > 1 ? " After 4 lefts it should face exactly the way it started: if it's off by X°, each left is off by X/4." : "");
   } else if (what === "PID") {
     // RESULT PID graphLines worstCm why
     const n = +p[2], worst = +p[3], why = { W: "a wall ahead", O: "an opening", X: "STOP" }[p[4]] || p[4];
@@ -1055,19 +896,11 @@ function gotResult(p) {
       : endOff > 1 ? "<b style='color:var(--yellow)'>It comes back too slowly:</b> raise Kp by 0.5. If it always sits on one side, raise Ki by 0.1."
       : "<b style='color:var(--yellow)'>Too far off at the start:</b> start it closer to the middle, or raise Kp by 0.5.";
     $("#pid-note").innerHTML = `${n} readings, worst <b>${worst.toFixed(1)} cm</b> off the middle, stopped at ${esc(why)}. ${tip}`;
-    if (errs.length) mark(5, ok);
+    if (errs.length) mark(3, ok);
     drawAll();
   }
-  ST.graphFor = "run";     // a run started from the robot's own button draws on the RUN page
 }
 $("#motor-apply").onclick = () => { if (ST.trim != null) { setValue(10, ST.trim); $("#motor-fix").hidden = true; toast("TRIM " + ST.trim + ": test again"); } };
-$("#turn-apply").onclick = () => { if (ST.turnFix) { setValue(ST.turnFix.id, ST.turnFix.v); $("#turn-fix").hidden = true; toast("Set to " + ST.turnFix.v + ": test again"); } };
-$("#gyro-apply").onclick = () => {
-  const f = ST.gyroFix; if (!f) return;
-  if (f.scale != null) setValue(28, f.scale);
-  if (f.dir != null) setValue(29, f.dir);
-  $("#gyro-fix").hidden = true; toast("Applied: do HAND 90 again");
-};
 
 /* ---------- graphs: orange = cm off the middle, blue = degrees it points ---------- */
 function newGraph() { ST.graph = { for: ST.graphFor, pts: [], marks: [] }; ST.graphs[ST.graphFor] = ST.graph; drawOne(ST.graph); }
@@ -1084,7 +917,7 @@ function drawGraph(c, pts, marks = []) {
   const g = c.getContext("2d"); g.scale(devicePixelRatio, devicePixelRatio);
   const errs = pts.map(q => q.e).filter(e => e != null);
   const topCm = Math.max(2.5, ...errs.map(Math.abs)) * 1.15;                       // never less than ±2.5 cm
-  const topDeg = Math.max(ST.set[22] || 15, ...pts.map(q => Math.abs(q.h)), ...pts.map(q => Math.abs(q.y || 0))) * 1.1;
+  const topDeg = Math.max(ST.set[22] || 15, ...pts.map(q => Math.abs(q.h))) * 1.1;
   const yCm = v => h / 2 - v / topCm * (h / 2 - 8), yDeg = v => h / 2 - v / topDeg * (h / 2 - 8);
   const x = i => pts.length < 2 ? 0 : i / (pts.length - 1) * w;
   g.font = "11px JetBrains Mono, monospace";
@@ -1100,12 +933,8 @@ function drawGraph(c, pts, marks = []) {
   g.strokeStyle = "#1f8fd8"; g.lineWidth = 1.5; g.beginPath();                      // blue: heading
   pts.forEach((q, i) => i ? g.lineTo(x(i), yDeg(q.h)) : g.moveTo(x(i), yDeg(q.h)));
   g.stroke();
-  g.strokeStyle = "#a066f5"; g.lineWidth = 1.5; g.beginPath();                      // purple: gyro, degrees off square
-  let pen = false;
-  pts.forEach((q, i) => { if (q.y == null) { pen = false; return; } pen ? g.lineTo(x(i), yDeg(q.y)) : g.moveTo(x(i), yDeg(q.y)); pen = true; });
-  g.stroke();
   g.strokeStyle = "#ff7a1a"; g.lineWidth = 2; g.beginPath();                        // orange: cm off (gaps = no walls)
-  pen = false;
+  let pen = false;
   pts.forEach((q, i) => { if (q.e == null) { pen = false; return; } pen ? g.lineTo(x(i), yCm(q.e)) : g.moveTo(x(i), yCm(q.e)); pen = true; });
   g.stroke();
 }
@@ -1150,8 +979,8 @@ function renderRoute() {
 }
 
 function gotReport(p) {
-  const [, result, secs, cells, turns, shortcut, lostFlag, worst, nudges, glitches, gyroOK] = p;
-  if (!ST.step && result !== "STOPPED") mark(7, result === "HOME");   // a full run counts for ladder step 7
+  const [, result, secs, cells, turns, shortcut, lostFlag, worst] = p;
+  if (!ST.step && result !== "STOPPED") mark(5, result === "HOME");   // a full run counts for ladder step 5
   const col = result === "HOME" ? "var(--green)" : "var(--red)";
   const say = {
     HOME: "Made it home and parked.",
@@ -1165,12 +994,8 @@ function gotReport(p) {
       <div class="tile"><span class="k">TURNS</span><span class="big">${+turns}</span></div>
       <div class="tile"><span class="k">WORST OFF MIDDLE</span><span class="big">${worst != null ? (+worst).toFixed(1) + " cm" : "--"}</span></div>
       <div class="tile"><span class="k">RUN</span><span class="big" style="font-size:16px">${+shortcut ? "SHORTCUT" : "EXPLORE"}</span></div>
-      <div class="tile"><span class="k">NUDGES</span><span class="big">${nudges != null ? +nudges : "--"}</span></div>
-      <div class="tile"><span class="k">GYRO</span><span class="big" style="font-size:16px;color:${+gyroOK ? "var(--green)" : "var(--yellow)"}">${gyroOK == null ? "--" : +gyroOK ? "OK" : "OFF"}</span></div>
     </div>
-    <div>${say}${+lostFlag ? " It went into LOST mode on the way (the route memory said a way that was blocked), so it used the left-hand rule." : ""}${
-      gyroOK != null && !+gyroOK ? ` The gyro was OFF for some of this run (${+glitches} bad readings, or it moved at the start), so it didn't square up: do the GYRO step.` : ""}${
-      +nudges > 3 * (+turns + 1) ? " Lots of nudges: tune the turns (step 3) so it lands closer to square and wastes less time." : ""}</div>`;
+    <div>${say}${+lostFlag ? " It went into LOST mode on the way (the route memory said a way that was blocked), so it used the left-hand rule." : ""}</div>`;
   const runs = store.get("runs", []);
   runs.unshift({ t: Date.now(), result, secs: +secs, cells: +cells, shortcut: +shortcut, speed: ST.set[1] });
   runs.length = Math.min(runs.length, 20); store.put("runs", runs); renderRuns();
