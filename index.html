@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MazeBot v10</title>
+<title>MazeBot v11</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* MazeBot v10 app: talks to sketch v10 (v9 + BRAKE POWER 23 and TURN BRAKE ms 24, finer sliders) (two steering loops: wall PID picks the angle, encoders hold it; TEST page = the test ladder 0-5; whole-run graph). Five pages: DRIVE, LIVE, TUNE, TEST, RUN.
+/* MazeBot v11 app: talks to sketch v11 (speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
    Same colours as the robot: orange deck, black base, green / red maze pads. */
 :root {
   --bg: #0b0d10; --panel: #13161b; --panel-2: #191d23; --line: #262b33;
@@ -55,9 +55,9 @@ main { flex: 1; overflow-y: auto; padding: 10px max(12px, env(safe-area-inset-ri
 .row > .btn { flex: 1; }
 
 /* ---------- tab bar ---------- */
-nav { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); border-top: 1px solid var(--line);
+nav { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--panel); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom); }
-nav button { background: none; border: 0; padding: 10px 0 9px; font-weight: 700; letter-spacing: .14em; font-size: 12px; color: var(--dim); cursor: pointer; border-top: 2px solid transparent; }
+nav button { background: none; border: 0; padding: 10px 0 9px; font-weight: 700; letter-spacing: .08em; font-size: 11px; color: var(--dim); cursor: pointer; border-top: 2px solid transparent; }
 nav button[aria-selected="true"] { color: var(--orange); border-top-color: var(--orange); background: rgba(255,122,26,.07); }
 
 /* ---------- buttons ---------- */
@@ -130,7 +130,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .stat:empty { display: none; }
 .stat.pass { color: var(--green); border-color: rgba(53,217,122,.5); }
 .stat.fail { color: var(--red); border-color: rgba(255,61,61,.6); }
-.ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .ladder div { text-align: center; font-family: var(--f-mono); font-size: 11px; padding: 6px 2px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line); color: var(--dim); }
 .ladder div.pass { color: var(--green); border-color: rgba(53,217,122,.5); }
 .ladder div.fail { color: var(--red); border-color: rgba(255,61,61,.6); }
@@ -144,7 +144,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 <body>
 
 <header>
-  <div class="brand">MAZE<b>BOT</b> v10</div>
+  <div class="brand">MAZE<b>BOT</b> v11</div>
   <span class="chip" id="link">NOT CONNECTED</span>
   <span class="chip" id="batt">-- V</span>
   <span class="chip" id="mazechip">HOME MAZE</span>
@@ -155,7 +155,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 
 <main>
 <!-- ======================= DRIVE ======================= -->
-<section class="page" id="p-drive">
+<section class="page" id="p-drive" hidden>
   <div class="card">
     <h2>DRIVE BY HAND</h2>
     <div class="pad">
@@ -208,6 +208,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 
 <!-- ======================= TUNE ======================= -->
 <section class="page" id="p-tune" hidden>
+  <div id="tune-pid" style="display:contents"></div>
   <div class="card">
     <h2>SPEED PRESETS</h2>
     <div class="row">
@@ -215,7 +216,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       <button class="btn" data-preset="medium">MEDIUM</button>
       <button class="btn" data-preset="fast">FAST</button>
     </div>
-    <div class="note">Sets the 5 speeds at once. Start on SLOW until it finishes the maze, then try MEDIUM.</div>
+    <div class="note">Sets the 5 speeds at once (mm/s). Start on SLOW until it finishes the maze, then try MEDIUM.</div>
+    <h2>SIM TUNING</h2>
+    <div class="row"><button class="btn" id="simreset">BACK TO SIM TUNING</button></div>
+    <div class="note">Puts back every tuning number the simulation picked for <b class="mzname">this</b> maze. Keeps the measured ones (turns, wheel, STOP, OPEN, ADVANCE, SIDE, CELL, START POWER, SPEED FF) and the colours.</div>
     <h2>KNOWN GOOD</h2>
     <div class="row">
       <button class="btn go" id="kg-save">SAVE AS KNOWN GOOD</button>
@@ -233,7 +237,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 <!-- ======================= TEST (the ladder) ======================= -->
 <section class="page" id="p-test" hidden>
   <div class="card">
-    <h2>THE TEST LADDER</h2>
+    <h2 class="tabtitle">THE TEST LADDER</h2>
     <div class="note">Do the steps <b>in order</b>. Each one needs the one before it: a wall PID can't fix a weak motor,
       and a maze run can't work if a corridor doesn't. A step stays dimmed until the one above it passes.
       Fresh battery for all of them.</div>
@@ -241,48 +245,52 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <div class="row"><button class="btn small" id="ladder-reset">START THE LADDER AGAIN</button></div>
   </div>
   <div class="card">
-    <h2>SETUP A · WHICH MAZE</h2>
-    <div class="row">
-      <button class="btn" id="maze0">HOME</button>
-      <button class="btn" id="maze1">SCHOOL</button>
-    </div>
-    <div class="note">Each maze keeps its own <b>SIDE</b> and <b>CELL</b> numbers (TUNE page). Pick the one you're on first.</div>
-  </div>
-  <div class="card">
-    <h2>SETUP B · TEACH THE COLOURS</h2>
+    <h2>SETUP · TEACH THE COLOURS</h2>
     <div class="row">
       <button class="btn" data-teach="0">FLOOR</button>
       <button class="btn" data-teach="1" style="color:var(--red)">RED</button>
       <button class="btn" data-teach="2" style="color:var(--green)">GREEN</button>
     </div>
-    <div class="note" id="teach-note">Put the robot on the floor and press FLOOR. Then on the red square, RED. Then the green square, GREEN.
+    <div class="note" id="teach-note">Each maze keeps its own colours. Put the robot on the floor and press FLOOR. Then on the red square, RED. Then the green square, GREEN.
       Do it again in a new room (the light changes). Check the LIVE page: it should name each one right.</div>
   </div>
 
   <div class="card step" data-step="0">
     <h2>0 · MOTORS <span class="stat" id="st-0"></span></h2>
     <div class="note"><b>Hold the robot up so the wheels spin in the air.</b> It finds the lowest power each motor starts at,
-      then runs both at SPEED for 2 s and counts the pulses. <b>PASS: the two wheels within 5% of each other.</b></div>
+      then runs both at power 150 and measures mm/s. From that it works out <b>START POWER</b> and <b>SPEED FF</b> for the speed loop.
+      <b>PASS: both wheels turn, within 10% of each other</b> (the speed loop evens out the rest).</div>
     <button class="btn org" id="t-motor">MOTOR TEST</button>
     <div class="note" id="motor-note"></div>
-    <div class="row" id="motor-fix" hidden><button class="btn go" id="motor-apply">APPLY TRIM</button></div>
+    <div class="row" id="motor-fix" hidden><button class="btn go" id="motor-apply">APPLY START POWER + SPEED FF</button></div>
   </div>
 
   <div class="card step" data-step="1">
-    <h2>1 · DRIVE STRAIGHT <span class="stat" id="st-1"></span></h2>
+    <h2>1 · SPEED TEST <span class="stat" id="st-1"></span></h2>
+    <div class="note"><b>On the floor, 50 cm clear ahead.</b> It drives 2.5 s and measures each wheel with the encoders.
+      <b>PASS: both wheels average within 10% of the speed asked, and never drop under half of it.</b> Do AT CRAWL first (the hard one: slow wheels stall).</div>
+    <div class="row">
+      <button class="btn org" data-speed="c">AT CRAWL</button>
+      <button class="btn org" data-speed="c1">AT SPEED</button>
+    </div>
+    <div class="note" id="speed-note"></div>
+  </div>
+
+  <div class="card step" data-step="2">
+    <h2>2 · DRIVE STRAIGHT <span class="stat" id="st-2"></span></h2>
     <div class="note"><b>Open floor, no walls, 1 m clear in front.</b> Put a piece of tape at its nose. It drives 1 m on the
       encoders alone. Then look: how far sideways did it end up from a straight line? <b>PASS: under 1 inch.</b></div>
     <button class="btn org" id="t-straight">STRAIGHT TEST</button>
     <canvas class="graph" id="g-straight" height="140"></canvas>
     <div class="note" id="straight-note">The blue line is which way it is pointing (degrees). Flat on 0 = straight.</div>
     <div class="row">
-      <button class="btn" data-pass="1">UNDER 1 INCH</button>
-      <button class="btn" data-fail="1">MORE THAN 1 INCH</button>
+      <button class="btn" data-pass="2">UNDER 1 INCH</button>
+      <button class="btn" data-fail="2">MORE THAN 1 INCH</button>
     </div>
   </div>
 
-  <div class="card step" data-step="2">
-    <h2>2 · TURNS <span class="stat" id="st-2"></span></h2>
+  <div class="card step" data-step="3">
+    <h2>3 · TURNS <span class="stat" id="st-3"></span></h2>
     <div class="row">
       <button class="btn" data-turn="l">LEFT</button>
       <button class="nudge" data-nudge="13" data-dir="-1" aria-label="left turn less">−</button>
@@ -297,19 +305,31 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     </div>
     <div class="row">
       <button class="btn" data-turn="b">TURN AROUND</button>
+    </div>
+    <h2>TURN REPEAT</h2>
+    <div class="row">
       <button class="btn" data-turn="l4">4 LEFTS</button>
+      <button class="btn" data-turn="t4">4 RIGHTS</button>
     </div>
     <div class="note" id="turn-note">Line it up with a tile edge and press LEFT. Too far? <b>−</b>. Too short? <b>+</b>. Same for RIGHT.
-      Each tap = 2 pulses (about 1°). Then <b>4 LEFTS</b>: small errors add up 4 times, so it shows them.
-      <b>PASS: after 4 lefts it faces the same way it started.</b></div>
+      Each tap = 1 pulse. Then <b>TURN REPEAT</b>: small errors add up 4 times, so it shows them. It also tells you the worst miss
+      before the turn fix corrected it. <b>PASS: after 4 lefts and 4 rights it faces the same way it started.</b></div>
     <div class="row">
-      <button class="btn" data-pass="2">SQUARE</button>
-      <button class="btn" data-fail="2">NOT SQUARE</button>
+      <button class="btn" data-pass="3">SQUARE</button>
+      <button class="btn" data-fail="3">NOT SQUARE</button>
     </div>
   </div>
 
-  <div class="card step" data-step="3">
-    <h2>3 · ONE CORRIDOR <span class="stat" id="st-3"></span></h2>
+  <div class="card step" data-step="4">
+    <h2>4 · BRAKES <span class="stat" id="st-4"></span></h2>
+    <div class="note"><b>Face a wall 40 cm or more away, in a straight corridor.</b> 3 times it drives at SPEED, brakes (ABS),
+      measures, fixes the gap to exactly STOP cm, then backs up 15 cm. <b>PASS: every stop ends within 0.5 cm of STOP cm.</b></div>
+    <button class="btn org" id="t-brake">BRAKE TEST</button>
+    <div class="note" id="brake-note"></div>
+  </div>
+
+  <div class="card step" data-step="5">
+    <h2>5 · ONE CORRIDOR <span class="stat" id="st-5"></span></h2>
     <div class="note"><b>A long straight corridor of the real maze, a little off centre.</b> It drives to the end like a run.
       <b>PASS: never more than 2 cm off the middle, and it never touches a wall.</b> Pass at SPEED first, then at FAST.</div>
     <div class="row">
@@ -319,11 +339,11 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <canvas class="graph" id="g-pid" height="160"></canvas>
     <div class="note" id="pid-note"><span style="color:var(--orange)">Orange = cm off the middle</span> (up = closer to the RIGHT wall).
       <span style="color:var(--blue)">Blue = which way it points</span> (the angle the walls asked for).</div>
-    <div class="row"><button class="btn" data-fail="3">IT TOUCHED A WALL</button></div>
+    <div class="row"><button class="btn" data-fail="5">IT TOUCHED A WALL</button></div>
   </div>
 
-  <div class="card step" data-step="4">
-    <h2>4 · STEP RUN <span class="stat" id="st-4"></span></h2>
+  <div class="card step" data-step="6">
+    <h2>6 · STEP RUN <span class="stat" id="st-6"></span></h2>
     <div class="note">A real run on the maze, but it <b>waits at every stop</b> until you press NEXT. Check each choice on the RUN page
       (WHAT IT'S THINKING). <b>PASS: it gets to red and back, every choice right.</b></div>
     <div class="row">
@@ -331,18 +351,17 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       <button class="btn" id="t-next">NEXT</button>
     </div>
     <div class="row">
-      <button class="btn" data-pass="4">ALL CHOICES RIGHT</button>
-      <button class="btn" data-fail="4">A WRONG CHOICE</button>
+      <button class="btn" data-pass="6">ALL CHOICES RIGHT</button>
+      <button class="btn" data-fail="6">A WRONG CHOICE</button>
     </div>
   </div>
 
-  <div class="card step" data-step="5">
-    <h2>5 · FULL RUN <span class="stat" id="st-5"></span></h2>
+  <div class="card step" data-step="7">
+    <h2>7 · FULL RUN <span class="stat" id="st-7"></span></h2>
     <div class="note">The real thing: green → red → green, parked. <b>PASS: the run report says HOME.</b>
-      Then do it again: the second run uses the saved route at FAST speed.</div>
+      Then do it again: the second run uses the saved route at FAST speed. Then try it on a different maze layout.</div>
     <button class="btn go" id="t-fullrun">START FULL RUN</button>
   </div>
-
   <div class="card">
     <h2>ROBOT LOG</h2>
     <div class="log" id="rawlog"></div>
@@ -351,9 +370,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 </section>
 
 <!-- ======================= RUN ======================= -->
-<section class="page" id="p-run" hidden>
+<section class="page" id="p-run">
   <div class="card">
-    <h2>RUN</h2>
+    <h2 class="tabtitle">RUN</h2>
     <div class="row">
       <button class="btn go" id="go">START</button>
       <button class="btn stop" id="x">STOP</button>
@@ -398,11 +417,14 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 </main>
 
 <nav>
-  <button data-tab="drive" aria-selected="true">DRIVE</button>
+  <button data-tab="run" data-maze="0" aria-selected="true">HOME RUN</button>
+  <button data-tab="tune" data-maze="0">TUNE HOME</button>
+  <button data-tab="test" data-maze="0">TEST HOME</button>
+  <button data-tab="drive">DRIVE</button>
+  <button data-tab="run" data-maze="1">SCHOOL RUN</button>
+  <button data-tab="tune" data-maze="1">TUNE SCHOOL</button>
+  <button data-tab="test" data-maze="1">TEST SCHOOL</button>
   <button data-tab="live">LIVE</button>
-  <button data-tab="tune">TUNE</button>
-  <button data-tab="test">TEST</button>
-  <button data-tab="run">RUN</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -430,127 +452,153 @@ const ST = {
 
 /* ================= the settings, explained ================= */
 // what = what it does, up = turn it up, dn = turn it down, when = change it if...
+const G_OUT = "STEERING · OUTER LOOP (wall PID)", G_IN = "STEERING · INNER LOOP (encoders)";
 const DEFS = [
-  { g: "SPEED", id: 1, n: "SPEED", min: 30, max: 255, step: 1,
-    what: "Top speed down a corridor. It slows to CRAWL by itself as a wall ahead gets close.",
-    up: "Faster runs, but it slips more and stops harder.",
-    dn: "Slower and steadier, stops right where it should.",
-    when: "the robot finishes the maze every time: raise it 5 at a time." },
-  { g: "SPEED", id: 2, n: "CRAWL", min: 20, max: 200, step: 1,
-    what: "Slowest speed: starting off, the last bit before a wall, and rolling into an opening.",
-    up: "Gets going and stops quicker, may roll past the stop.",
-    dn: "Gentler stops. Too low and the wheels can't turn at all.",
-    when: "it says STUCK when starting off (raise it), or it bumps into front walls (lower it)." },
-  { g: "SPEED", id: 3, n: "FAST", min: 30, max: 255, step: 1,
-    what: "Top speed whenever it already knows the way: the trip home from red, and the whole second run. It also drives straight past junctions the memory says are S.",
-    up: "Faster way home and second run.", dn: "Safer.",
-    when: "ONE CORRIDOR passes AT FAST (TEST page). Raise it 5 at a time." },
-  { g: "SPEED", id: 4, n: "TURN SPEED", min: 30, max: 255, step: 1,
-    what: "Spin speed for the first two thirds of a turn.",
-    up: "Quicker turns, but it coasts past the angle more.",
-    dn: "Slower, more exact turns.",
-    when: "turns land in a different place each time (lower it)." },
-  { g: "SPEED", id: 5, n: "TURN CRAWL", min: 20, max: 200, step: 1,
-    what: "Spin speed for the last third of a turn.",
-    up: "Finishes the turn faster, less exact.",
-    dn: "Lands the angle better. Too low and it stops short.",
-    when: "it gets STUCK at the end of a turn (raise it)." },
-
-  { g: "BRAKES", id: 16, n: "BRAKE ms", min: 0, max: 200, step: 1,
-    what: "How long it pushes BACKWARD to stop at a wall or an opening (the backward pulse).",
-    up: "Stops shorter. Too much = it jerks backward.",
-    dn: "Rolls on further after stopping.",
-    when: "it rolls on after stopping (up) or hops backward (down)." },
-  { g: "BRAKES", id: 24, n: "TURN BRAKE ms", min: 0, max: 200, step: 1,
-    what: "The same backward pulse, but at the end of a TURN. Starts the same as BRAKE ms.",
-    up: "Stops the spin sooner: less overshoot.",
-    dn: "The spin coasts on a little.",
-    when: "turns overshoot more at higher TURN SPEED (up), or it twitches back at the end of a turn (down)." },
-  { g: "BRAKES", id: 23, n: "BRAKE POWER", min: 0, max: 255, step: 1,
-    what: "How HARD the backward pulse pushes. 0 = as hard as it was going (how v9 braked).",
-    up: "Harder stop in the same time.",
-    dn: "Softer stop.",
-    when: "it still rolls on with a long BRAKE ms (up), or the stop makes it skid or turn (down)." },
-
-  { g: "STEERING · OUTER LOOP (wall PID)", id: 6, n: "Kp", min: 0, max: 20, step: 0.1,
-    what: "P: how many DEGREES it points back toward the middle for each cm it is off. 3 = 2 cm off → point 6° back.",
+  { g: G_OUT, id: 6, n: "Kp", min: 0, max: 30, step: 0.5,
+    what: "P: how many DEGREES it points back toward the middle for each cm it is off. 10 = 1 cm off → point 10° back.",
     up: "Gets back to the middle sooner.",
     dn: "Comes back more gently. Too low = it drifts and sits off-centre.",
     when: "the ONE CORRIDOR graph comes back to 0 too slowly (up), or the orange line swings past 0 (down)." },
-  { g: "STEERING · OUTER LOOP (wall PID)", id: 7, n: "Ki", min: 0, max: 5, step: 0.05,
-    what: "I: fixes a lean that never goes away (always 1 cm to one side). Starts at 0.3.",
+  { g: G_OUT, id: 7, n: "Ki", min: 0, max: 8, step: 0.1,
+    what: "I: learns the lean that never goes away, like one tire a hair bigger than the other. It is NOT capped by MAX ANGLE, and it keeps what it learned across openings.",
     up: "Removes the lean faster. Too much = slow, big swings.",
-    dn: "Calmer. Keep it small but not 0 (the class rule wants full PID).",
+    dn: "Calmer. Keep it above 0.",
     when: "the graph settles flat but NOT on 0." },
-  { g: "STEERING · OUTER LOOP (wall PID)", id: 8, n: "Kd", min: 0, max: 10, step: 0.05,
-    what: "D: eases off as it comes back toward the middle, so it doesn't overshoot. Measured over 0.1 s so sonar jitter doesn't shake it. Starts at 1.",
+  { g: G_OUT, id: 8, n: "Kd", min: 0, max: 3, step: 0.05,
+    what: "D: eases off as it comes back toward the middle, so it doesn't overshoot. Measured over 0.1 s so sonar jitter doesn't shake it.",
     up: "Less overshoot. Too much = the blue line shakes in fast jitters.",
     dn: "Calmer blue line, but it can swing past the middle.",
     when: "the orange line swings past 0 (up), or the blue line is spiky and jittery (down)." },
-  { g: "STEERING · OUTER LOOP (wall PID)", id: 22, n: "MAX ANGLE", min: 2, max: 45, step: 0.5,
-    what: "The walls can tilt it at most this many degrees. This is what stops one bad sonar reading pointing it at a wall. Starts at 15.",
+  { g: G_OUT, id: 22, n: "MAX ANGLE", min: 2, max: 45, step: 0.5,
+    what: "P + D can tilt it at most this many degrees. This is what stops one bad sonar reading pointing it at a wall.",
     up: "Can correct bigger mistakes, like a crooked turn.",
-    dn: "Safer: it can never point far toward a wall. Lower = less side-to-side on the straights.",
+    dn: "Safer: it can never point far toward a wall.",
     when: "it can't get back to the middle after a crooked turn (up), or it swerves at a wall or weaves left-right (down)." },
-  { g: "STEERING · INNER LOOP (encoders)", id: 9, n: "ENC_K", min: 0, max: 15, step: 0.1,
-    what: "How hard the encoders hold the angle the walls asked for. This is what keeps it straight ALL the time, and makes a weaker motor work harder. Starts at 2.",
+  { g: G_IN, id: 9, n: "ENC_K", min: 0, max: 20, step: 0.5,
+    what: "How hard the encoders hold the angle the walls asked for: mm/s of steering for each pulse it is off. This keeps it straight ALL the time.",
     up: "Holds the angle tighter. Too high = fast wiggle.",
     dn: "Smoother, but it curves more.",
     when: "the STRAIGHT TEST curves (up), or it wiggles fast left-right (down)." },
-  { g: "STEERING · INNER LOOP (encoders)", id: 10, n: "TRIM", min: -80, max: 80, step: 1,
-    what: "Extra power for the RIGHT motor, so the encoders don't have to fight a weak motor. The MOTOR TEST (TEST page) works it out for you.",
-    up: "More power to the right motor.", dn: "Less power to the right motor.",
-    when: "the MOTOR TEST says so (press APPLY TRIM there)." },
+
+  { g: "SPEED (mm/s)", id: 1, n: "SPEED", min: 40, max: 400, step: 5,
+    what: "Top speed down a corridor, in mm per second. It slows to CRAWL by itself as a wall ahead gets close.",
+    up: "Faster runs, but harder stops.",
+    dn: "Slower and steadier.",
+    when: "the robot finishes the maze every time: raise it 10 at a time." },
+  { g: "SPEED (mm/s)", id: 2, n: "CRAWL", min: 20, max: 150, step: 5,
+    what: "Slowest speed: starting off, the last bit before a wall, and rolling into an opening. The speed loop keeps it turning, so it can be low.",
+    up: "Gets there quicker, stops a little harder.",
+    dn: "Gentler, more exact stops.",
+    when: "the SPEED TEST at CRAWL fails (up), or the BRAKE TEST stops are off (down)." },
+  { g: "SPEED (mm/s)", id: 3, n: "FAST", min: 40, max: 400, step: 5,
+    what: "Top speed whenever it already knows the way: the trip home from red, and the whole second run.",
+    up: "Faster way home and second run.", dn: "Safer.",
+    when: "ONE CORRIDOR passes AT FAST (TEST page). Raise it 10 at a time." },
+  { g: "SPEED (mm/s)", id: 4, n: "TURN SPEED", min: 40, max: 300, step: 5,
+    what: "Each wheel's speed for the first two thirds of a turn.",
+    up: "Quicker turns, but it coasts past the angle more.",
+    dn: "Slower, more exact turns.",
+    when: "TURN REPEAT shows a big worst miss (lower it)." },
+  { g: "SPEED (mm/s)", id: 5, n: "TURN CRAWL", min: 20, max: 150, step: 5,
+    what: "Each wheel's speed for the last third of a turn.",
+    up: "Finishes the turn faster, less exact.",
+    dn: "Lands the angle better.",
+    when: "turns are slow to finish (up) or miss by a lot (down)." },
+
+  { g: "SPEED LOOP (each wheel)", id: 10, n: "START POWER", min: 0, max: 150, step: 1,
+    what: "PWM where a wheel just starts to turn. The MOTOR TEST measures it.",
+    up: "Slow speeds get going sooner.", dn: "Less jump at the start.",
+    when: "the MOTOR TEST says so (press APPLY there)." },
+  { g: "SPEED LOOP (each wheel)", id: 25, n: "SPEED FF", min: 0, max: 1.5, step: 0.01,
+    what: "PWM per mm/s: the power it starts with for a speed, before measuring. The MOTOR TEST measures it.",
+    up: "More power up front.", dn: "Less power up front.",
+    when: "the MOTOR TEST says so, or the SPEED TEST is always too slow (up) or too fast (down)." },
+  { g: "SPEED LOOP (each wheel)", id: 26, n: "SPEED KP", min: 0, max: 2, step: 0.05,
+    what: "PWM added for each mm/s the wheel is too slow, right now.",
+    up: "Catches up faster. Too high = the wheel surges.", dn: "Smoother.",
+    when: "the SPEED TEST min is far under the average (up), or the wheels surge (down)." },
+  { g: "SPEED LOOP (each wheel)", id: 27, n: "SPEED KI", min: 0, max: 10, step: 0.1,
+    what: "Power that builds up while the wheel stays too slow (uphill, low battery, carpet).",
+    up: "Gets to the right speed sooner.", dn: "Less overshoot.",
+    when: "the SPEED TEST average stays under the speed asked (up)." },
+
+  { g: "ABS BRAKES", id: 23, n: "BRAKE POWER", min: 0, max: 255, step: 5,
+    what: "How hard it pushes backward to stop. ABS: it only pushes until the wheels stop, then holds them.",
+    up: "Shorter stop. Too much = it skids and twists.",
+    dn: "Softer, longer stop.",
+    when: "the BRAKE TEST stops long before the fix (up), or it twists when it stops (down)." },
+  { g: "ABS BRAKES", id: 16, n: "BRAKE ms", min: 0, max: 400, step: 10,
+    what: "Never push backward longer than this (straight stops). ABS usually stops sooner.",
+    up: "More time to stop.", dn: "Less.",
+    when: "it still rolls after stopping (up)." },
+  { g: "ABS BRAKES", id: 24, n: "TURN BRAKE ms", min: 0, max: 400, step: 10,
+    what: "The same limit, at the end of a TURN.",
+    up: "Stops the spin sooner: less overshoot.", dn: "The spin coasts on a little.",
+    when: "TURN REPEAT shows turns going too far (up)." },
 
   { g: "TURNS", id: 13, n: "LEFT TURN", min: 50, max: 300, step: 1,
-    what: "Encoder pulses for a LEFT 90. Turn around = two of these. Starts at 130.",
+    what: "Encoder pulses for a LEFT 90. Turn around = two of these. If a turn misses by more than 2 pulses it turns back the difference.",
     up: "Turns further.", dn: "Turns less.",
     when: "the left turns land short or long (TEST page has − / + for this)." },
   { g: "TURNS", id: 15, n: "RIGHT TURN", min: 50, max: 300, step: 1,
-    what: "Encoder pulses for a RIGHT 90. Starts at 130. (The encoder loop also uses LEFT + RIGHT TURN to know how many pulses make one degree.)",
+    what: "Encoder pulses for a RIGHT 90. (The encoder loop also uses LEFT + RIGHT TURN to know how many pulses make one degree.)",
     up: "Turns further.", dn: "Turns less.",
     when: "the right turns land short or long." },
 
-  { g: "DISTANCE MATHS", id: 11, n: "WHEEL mm", min: 25, max: 60, step: 0.05,
-    what: "Tire diameter. One wheel turn rolls π × this.",
-    up: "It thinks each turn rolls further, so it drives and turns LESS.",
-    dn: "Drives and turns MORE.",
-    when: "you change the tires. (Turns are tuned with LEFT TURN / RIGHT TURN instead.)" },
-  { g: "DISTANCE MATHS", id: 12, n: "PULSES / TURN", min: 100, max: 500, step: 0.5,
-    what: "Encoder pulses for one full wheel turn (motor spec: 210).",
-    up: "Drives and turns MORE.", dn: "Drives and turns LESS.",
-    when: "you change the motors." },
-
-  { g: "WALLS", id: 17, n: "STOP cm", min: 2, max: 30, step: 0.1,
-    what: "It stops when a wall ahead is this close.",
+  { g: "WALLS (this maze)", id: 17, n: "STOP cm", min: 2, max: 30, step: 0.1,
+    what: "It stops when a wall ahead is this close. Then it measures again and creeps forward or back until it is exactly this far.",
     up: "Stops further from the wall.", dn: "Stops closer to it.",
     when: "it touches front walls (up) or stops too far back to see the side openings (down)." },
-  { g: "WALLS", id: 18, n: "OPEN cm", min: 5, max: 60, step: 0.5,
+  { g: "WALLS (this maze)", id: 18, n: "OPEN cm", min: 5, max: 60, step: 0.5,
     what: "A side (or the front) further away than this counts as OPEN.",
     up: "Needs a bigger gap before it calls it open.",
     dn: "Calls openings sooner. Too low = it sees openings that aren't there when it wobbles.",
     when: "it stops in the middle of a corridor for no reason (up) or drives past real openings (down)." },
-  { g: "WALLS", id: 14, n: "ADVANCE mm", min: 0, max: 300, step: 1,
-    what: "When a side opens up, it rolls this far more, so it turns in the middle of the opening.",
-    up: "Turns later (further into the opening).",
-    dn: "Turns sooner.",
+  { g: "WALLS (this maze)", id: 14, n: "ADVANCE mm", min: 0, max: 300, step: 1,
+    what: "When a side opens up, it rolls this far more (then fixes any roll-over), so it turns in the middle of the opening.",
+    up: "Turns later (further into the opening).", dn: "Turns sooner.",
     when: "after turning into an opening it scrapes the near corner (up) or the far wall (down)." },
-  { g: "WALLS", id: 20, n: "SIDE cm", min: 1, max: 20, step: 0.05,
-    what: "Distance to a side wall when centred. Used when there is only ONE wall to follow. (This maze only.)",
-    up: "With one wall, it rides further from that wall.",
-    dn: "With one wall, it rides closer to it.",
-    when: "you change maze: put it centred in a corridor and read LEFT and RIGHT on the LIVE page." },
-  { g: "WALLS", id: 21, n: "CELL mm", min: 100, max: 400, step: 0.1,
-    what: "One cell, wall centre to wall centre. After each stop it ignores side openings for 60% of this, so it doesn't stop again in the same spot. (This maze only.)",
+  { g: "WALLS (this maze)", id: 20, n: "SIDE cm", min: 1, max: 20, step: 0.05,
+    what: "Distance to a side wall when centred. Used when there is only ONE wall to follow.",
+    up: "With one wall, it rides further from that wall.", dn: "With one wall, it rides closer to it.",
+    when: "put it centred in a corridor and read LEFT and RIGHT on the LIVE page." },
+  { g: "WALLS (this maze)", id: 21, n: "CELL mm", min: 100, max: 400, step: 0.1,
+    what: "One cell, wall centre to wall centre. After each stop it ignores side openings for 60% of this.",
     up: "Ignores openings for longer after a stop.", dn: "Looks for openings sooner.",
-    when: "you're at a new maze: measure one cell with a tape." },
+    when: "measure one cell with a tape." },
+
+  { g: "DISTANCE MATHS", id: 11, n: "WHEEL mm", min: 25, max: 60, step: 0.05,
+    what: "Tire diameter. One wheel turn rolls π × this. Speeds in mm/s depend on it.",
+    up: "It thinks each turn rolls further.", dn: "The other way.",
+    when: "you change the tires." },
+  { g: "DISTANCE MATHS", id: 12, n: "PULSES / TURN", min: 100, max: 500, step: 0.5,
+    what: "Encoder pulses for one full wheel turn (motor spec: 210).",
+    up: "Drives and turns MORE.", dn: "Drives and turns LESS.",
+    when: "you change the motors." },
 ];
 const PRESETS = {
-  slow:   { 1: 85,  2: 75, 3: 105, 4: 80,  5: 75 },
-  medium: { 1: 95,  2: 75, 3: 115, 4: 85,  5: 75 },
-  fast:   { 1: 110, 2: 80, 3: 135, 4: 95,  5: 80 },
+  slow:   { 1: 150, 2: 60, 3: 180, 4: 120, 5: 50 },
+  medium: { 1: 200, 2: 70, 3: 250, 4: 150, 5: 60 },
+  fast:   { 1: 250, 2: 80, 3: 300, 4: 170, 5: 70 },
 };
-const defOf = id => DEFS.find(d => d.id === id);
+// "T n [x]" from the robot -> words
+const LETTER = { L: "LEFT", S: "STRAIGHT", R: "RIGHT", B: "TURN AROUND" };
+const MSG = {
+  1: "Ready", 2: "No colour sensor found", 3: "Colours not taught: teach FLOOR, RED, GREEN",
+  4: "A saved route is in memory", 5: "STUCK: a wheel stopped turning", 6: "Can't teach: no colour sensor",
+  7: "Memory says STRAIGHT here: driving on", 8: "Side opening: rolling to its middle",
+  9: "Battery under 7.0 V: charge it", 10: "Teach FLOOR, RED and GREEN first",
+  11: "SHORTCUT run: following the saved route", 12: "EXPLORE run: left-hand rule", 13: "STEP: press NEXT",
+  14: "Dead end: turning round", 15: "Only one way: {}", 16: "LOST: the memory doesn't fit, left-hand rule now",
+  17: "Junction, left-hand rule: {}", 18: "Junction, from memory: {}", 19: "RED found: going home",
+  20: "Route forgotten: next run explores", 21: "STOP pressed", 22: "Unused IR button {}",
+  23: "Motor test: LEFT motor", 24: "Motor test: RIGHT motor", 25: "Motor test: both at power 150",
+};
+function msgText(p) {
+  const words = MSG[+p[1]];
+  if (!words) return p.slice(1).join(" ");
+  return words.replace("{}", LETTER[p[2]] || p[2] || "");
+}const defOf = id => DEFS.find(d => d.id === id);
 const fmt = (d, v) => (v == null || isNaN(v)) ? "--" : (+v).toFixed(d.step >= 1 ? 0 : d.step >= 0.1 ? 1 : 2);
 
 /* ================= Bluetooth (HM-10: service FFE0, characteristic FFE1) ================= */
@@ -611,7 +659,7 @@ function showLink() {
   $("#link").textContent = on ? "LIVE · " + (LIVE.dev.name || "HM-10") : "NOT CONNECTED";
   $("#link").className = "chip " + (on ? "good" : "");
   $("#connect").textContent = on ? "DISCONNECT" : "CONNECT";
-  if (on) { send("u"); setTimeout(() => send("m"), 500); }   // every setting, then the saved map
+  if (on) { send("u"); setTimeout(() => send("m"), 500); setTimeout(() => useMaze(tab === "drive" || tab === "live" ? null : tabMaze), 1200); }
 }
 
 /* ================= every line from the robot comes here ================= */
@@ -629,7 +677,7 @@ function onRobotLine(ln) {
     ST.live = { l: +p[1], f: +p[2], r: +p[3], pl: +p[4], pr: +p[5], v: +p[6], cr: +p[7], cg: +p[8], cb: +p[9], c: p[10] };
     renderLive();
   } else if (k === "T") {
-    think(ln.slice(2));
+    think(msgText(p));
   } else if (k === "U") {
     gotSetting(+p[1], +p[2]);
   } else if (k === "MAZE") {
@@ -698,14 +746,14 @@ function rawLine(s) {
 
 /* ================= TUNE ================= */
 const store = {
-  // "mb9-": in v9 Kp Ki Kd are degrees, not PWM, so older known good is not reused
-  get(k, d) { try { return JSON.parse(localStorage.getItem("mb9-" + k)) ?? d; } catch (e) { return d; } },
-  put(k, v) { try { localStorage.setItem("mb9-" + k, JSON.stringify(v)); } catch (e) {} },
+  // "mb11-": in v11 speeds are mm/s, so older known good is not reused
+  get(k, d) { try { return JSON.parse(localStorage.getItem("mb11-" + k)) ?? d; } catch (e) { return d; } },
+  put(k, v) { try { localStorage.setItem("mb11-" + k, JSON.stringify(v)); } catch (e) {} },
 };
 let changes = store.get("changes", []);
 function buildTune() {
   const groups = [...new Set(DEFS.map(d => d.g))];
-  $("#tune-groups").innerHTML = groups.map(g => `<div class="card"><h2>${g}</h2>${
+  const html = g => `<div class="card"><h2>${g}</h2>${
     DEFS.filter(d => d.g === g).map(d => `
       <div class="set" id="set-${d.id}">
         <div class="top"><span class="name">${d.n}</span>
@@ -719,7 +767,9 @@ function buildTune() {
           <i class="dn">−</i><span>${d.dn}</span>
           <i class="if">!</i><span>Change it if ${d.when}</span>
         </div>
-      </div>`).join("")}</div>`).join("");
+      </div>`).join("")}</div>`;
+  $("#tune-pid").innerHTML = [G_OUT, G_IN].map(html).join("");                       // the PID cards first
+  $("#tune-groups").innerHTML = groups.filter(g => g !== G_OUT && g !== G_IN).map(html).join("");
   for (const d of DEFS) {
     const r = $("#rng-" + d.id);
     r.addEventListener("input", () => { $("#val-" + d.id).textContent = fmt(d, +r.value); paintRange(r); });
@@ -796,22 +846,20 @@ $("#kg-load").onclick = () => {
 
 /* ================= TEST ================= */
 function renderMaze() {
-  $("#maze0").classList.toggle("on", ST.maze === 0);
-  $("#maze1").classList.toggle("on", ST.maze === 1);
   $("#mazechip").textContent = ST.maze ? "SCHOOL MAZE" : "HOME MAZE";
+  $$(".mzname").forEach(e => e.textContent = ST.maze ? "the SCHOOL" : "the HOME");
+  ladder = store.get("ladder" + ST.maze, {}); renderLadder();
   kgShow();
 }
-$("#maze0").onclick = () => send("n0");
-$("#maze1").onclick = () => send("n1");
 $$("[data-teach]").forEach(b => b.onclick = () => { if (send("o" + b.dataset.teach)) toast("Reading…"); });
 $$("[data-turn]").forEach(b => b.onclick = () => send(b.dataset.turn));
 
-/* ---------- the ladder: 0 MOTORS, 1 STRAIGHT, 2 TURNS, 3 CORRIDOR, 4 STEP RUN, 5 FULL RUN ---------- */
-const STEP_NAMES = ["MOTORS", "STRAIGHT", "TURNS", "CORRIDOR", "STEP RUN", "FULL RUN"];
-let ladder = store.get("ladder", {});      // step -> "pass" / "fail"
+/* ---------- the ladder (one for each maze) ---------- */
+const STEP_NAMES = ["MOTORS", "SPEED", "STRAIGHT", "TURNS", "BRAKES", "CORRIDOR", "STEP RUN", "FULL RUN"];
+let ladder = {};                            // step -> "pass" / "fail"
 function mark(step, ok, why) {
   ladder[step] = ok ? "pass" : "fail";
-  store.put("ladder", ladder); renderLadder();
+  store.put("ladder" + ST.maze, ladder); renderLadder();
   if (why) toast(`${STEP_NAMES[step]}: ${ok ? "PASS" : "FAIL"}`);
 }
 function renderLadder() {
@@ -828,7 +876,7 @@ function renderLadder() {
 }
 $("#ladder-reset").onclick = () => {
   if (!confirm("Clear every PASS / FAIL and start the ladder from step 0?")) return;
-  ladder = {}; store.put("ladder", ladder); renderLadder();
+  ladder = {}; store.put("ladder" + ST.maze, ladder); renderLadder();
 };
 $$("[data-pass]").forEach(b => b.onclick = () => mark(+b.dataset.pass, true, true));
 $$("[data-fail]").forEach(b => b.onclick = () => mark(+b.dataset.fail, false, true));
@@ -842,6 +890,8 @@ $$("[data-pid]").forEach(b => b.onclick = () => {
   startGraphFor("pid"); ST.pidFast = b.dataset.pid === "p1";
   $("#pid-note").textContent = "Driving…";
 });
+$$("[data-speed]").forEach(b => b.onclick = () => { if (send(b.dataset.speed)) $("#speed-note").textContent = "Driving 2.5 s…"; });
+$("#t-brake").onclick = () => { if (send("v")) { ST.brakes = []; $("#brake-note").textContent = "Braking test: 3 stops…"; } };
 $("#t-steprun").onclick = () => { if (!LIVE.char) { toast("Connect first"); return; } setValue(19, 1); setTimeout(() => { startGraphFor("run"); send("g"); }, 400); };
 $("#t-next").onclick = () => send("j");
 $("#t-fullrun").onclick = () => { if (!LIVE.char) { toast("Connect first"); return; } setValue(19, 0); setTimeout(() => { startGraphFor("run"); send("g"); }, 400); };
@@ -853,24 +903,32 @@ function gotResult(p) {
     $("#teach-note").innerHTML = `<b>${name} taught:</b> R ${p[3]} G ${p[4]} B ${p[5]}. Check the LIVE page names it right.`;
     toast(name + " taught");
   } else if (what === "MOTOR") {
-    // RESULT MOTOR startL startR pulsesL pulsesR suggestedTrim
-    const [sL, sR, pL, pR, trim] = p.slice(2, 7).map(Number);
-    if (sL >= 999 || sR >= 999 || !pL || !pR) {
-      $("#motor-note").innerHTML = `<b style="color:var(--red)">A wheel never turned</b> (${sL >= 999 || !pL ? "LEFT" : "RIGHT"}). Check that motor's wires, and that its encoder wires are on D2 (left) / D3 (right).`;
+    // RESULT MOTOR startL startR mmsL mmsR suggestStart suggestFF
+    const [sL, sR, vL, vR, start, ff] = p.slice(2, 8).map(Number);
+    if (sL >= 999 || sR >= 999 || !vL || !vR) {
+      $("#motor-note").innerHTML = `<b style="color:var(--red)">A wheel never turned</b> (${sL >= 999 || !vL ? "LEFT" : "RIGHT"}). Check that motor's wires, and that its encoder wires are on D2 (left) / D3 (right).`;
       $("#motor-fix").hidden = true; mark(0, false); return;
     }
-    const diff = (pL - pR) / Math.max(pL, pR) * 100;
-    const ok = Math.abs(diff) <= 5;
-    const crawl = ST.set[2], low = Math.max(sL, sR) + 10;
-    const weak = diff > 0 ? "RIGHT" : "LEFT";
-    ST.trim = trim;
-    $("#motor-note").innerHTML = `Start power: left <b>${sL}</b>, right <b>${sR}</b>. At SPEED for 2 s: left <b>${pL}</b>, right <b>${pR}</b> pulses.<br>` +
-      (ok ? `<b style="color:var(--green)">PASS:</b> only ${Math.abs(diff).toFixed(1)}% apart.`
-          : `<b style="color:var(--yellow)">The ${weak} motor is ${Math.abs(diff).toFixed(0)}% slower.</b> First spin that wheel by hand: if it drags or rubs, fix that. Then press <b>APPLY TRIM</b> (sets TRIM to ${trim}) and test again.`) +
-      (crawl != null && crawl < low ? `<br><b style="color:var(--yellow)">CRAWL is ${crawl}: set it to at least ${low}</b> (the weaker motor starts at ${Math.max(sL, sR)}; on the floor it needs more).` : "");
-    $("#motor-fix").hidden = ok;
+    const diff = (vL - vR) / Math.max(vL, vR) * 100;
+    const ok = Math.abs(diff) <= 10;
+    ST.motorFix = { start, ff };
+    $("#motor-note").innerHTML = `Start power: left <b>${sL}</b>, right <b>${sR}</b>. At power 150: left <b>${vL}</b>, right <b>${vR}</b> mm/s.<br>` +
+      (ok ? `<b style="color:var(--green)">PASS:</b> ${Math.abs(diff).toFixed(1)}% apart.`
+          : `<b style="color:var(--yellow)">The ${diff > 0 ? "RIGHT" : "LEFT"} motor is ${Math.abs(diff).toFixed(0)}% slower.</b> Spin that wheel by hand: if it drags or rubs, fix that. The speed loop can make up the rest.`) +
+      `<br>Suggested: START POWER <b>${start}</b> (now ${ST.set[10] ?? "?"}), SPEED FF <b>${ff.toFixed(3)}</b> (now ${ST.set[25] ?? "?"}).`;
+    $("#motor-fix").hidden = false;
     mark(0, ok);
-  } else if (what === "STRAIGHT") {
+  } else if (what === "SPEED") {
+    // RESULT SPEED want avgL minL avgR minR
+    const [want, aL, mL, aR, mR] = p.slice(2, 7).map(Number);
+    const near = a => Math.abs(a - want) <= want * 0.1;
+    const ok = near(aL) && near(aR) && mL > want / 2 && mR > want / 2;
+    const tip = ok ? `<b style="color:var(--green)">PASS</b> at ${want} mm/s.${want === ST.set[2] ? " Now AT SPEED." : ""}`
+      : (mL <= want / 2 || mR <= want / 2) ? "<b style='color:var(--yellow)'>A wheel nearly stopped:</b> raise START POWER by 5 (or run the MOTOR TEST again)."
+      : (aL < want * 0.9 || aR < want * 0.9) ? "<b style='color:var(--yellow)'>Too slow on average:</b> raise SPEED KI by 0.5 (or SPEED FF by 0.02)."
+      : "<b style='color:var(--yellow)'>Too fast on average:</b> lower SPEED FF by 0.02.";
+    $("#speed-note").innerHTML = `Asked ${want} mm/s. LEFT average <b>${aL}</b> (slowest ${mL}), RIGHT average <b>${aR}</b> (slowest ${mR}). ${tip}`;
+    if (!ok) mark(1, false); else if (want !== ST.set[2]) mark(1, true);  } else if (what === "STRAIGHT") {
     // RESULT STRAIGHT mm worstDegrees endDegrees
     const mm = +p[2], worst = +p[3], end = +p[4];
     $("#straight-note").innerHTML = `Drove ${(mm / 10).toFixed(0)} cm. Pointing at most <b>${worst.toFixed(1)}°</b> off, ended <b>${end.toFixed(1)}°</b> off.
@@ -878,12 +936,26 @@ function gotResult(p) {
       <br>If it curved: run the MOTOR TEST again, then raise ENC_K. If it wiggled fast: lower ENC_K.`;
     drawAll();
   } else if (what === "TURN") {
-    // RESULT TURN letter leftPulses rightPulses times
-    const times = +p[5] || 1;
-    const name = times > 1 ? times + " LEFTS" : ({ L: "LEFT", R: "RIGHT", B: "TURN AROUND" }[p[2]] || p[2]);
-    $("#turn-note").innerHTML = `<b>${esc(name)} done</b> (wheels did ${+p[3]} and ${+p[4]} pulses). Too far? <b>−</b>. Too short? <b>+</b>.` +
-      (times > 1 ? " After 4 lefts it should face exactly the way it started: if it's off by X°, each left is off by X/4." : "");
-  } else if (what === "PID") {
+    // RESULT TURN letter leftPulses rightPulses times worst
+    const times = +p[5] || 1, worst = +p[6] || 0;
+    const name = (times > 1 ? times + " x " : "") + ({ L: "LEFT", R: "RIGHT", B: "TURN AROUND" }[p[2]] || p[2]);
+    $("#turn-note").innerHTML = `<b>${esc(name)} done</b> (wheels did ${+p[3]} and ${+p[4]} pulses). Worst miss before the turn fix: <b>${worst > 0 ? "+" : ""}${worst} pulses</b> (+ = too far).` +
+      (Math.abs(worst) > 6 ? " <b style='color:var(--yellow)'>Big miss:</b> lower TURN SPEED by 10, or raise TURN BRAKE ms." : "") +
+      (times > 1 ? " It should face exactly the way it started: if it's off by X°, each turn is off by X/4 (− / + above)." : " Too far? <b>−</b>. Too short? <b>+</b>.");
+  } else if (what === "BRAKE") {
+    // RESULT BRAKE try cmAfterBraking cmAfterFix
+    ST.brakes = ST.brakes || []; ST.brakes.push([+p[2], +p[3], +p[4]]);
+    const stop = ST.set[17] || 0;
+    const rows = ST.brakes.map(([i, b, a]) => `Stop ${i}: braked at <b>${b.toFixed(1)}</b> cm → after the fix <b>${a.toFixed(1)}</b> cm`).join("<br>");
+    let tip = "";
+    if (ST.brakes.length >= 3) {
+      const ok = ST.brakes.every(([, , a]) => Math.abs(a - stop) <= 0.5);
+      const over = Math.min(...ST.brakes.map(([, b]) => b - stop));
+      tip = ok ? `<br><b style="color:var(--green)">PASS:</b> every stop within 0.5 cm of STOP ${stop} cm.`
+        : `<br><b style="color:var(--yellow)">Not exact.</b> ` + (over < -2 ? "It rolls far past STOP before the fix: raise BRAKE POWER by 10 or lower SPEED." : "Check the front sonar points straight ahead.");
+      mark(4, ok);
+    }
+    $("#brake-note").innerHTML = `STOP is ${stop} cm.<br>${rows}${tip}`;  } else if (what === "PID") {
     // RESULT PID graphLines worstCm why
     const n = +p[2], worst = +p[3], why = { W: "a wall ahead", O: "an opening", X: "STOP" }[p[4]] || p[4];
     const errs = ST.graph.pts.map(q => q.e).filter(e => e != null);
@@ -896,11 +968,19 @@ function gotResult(p) {
       : endOff > 1 ? "<b style='color:var(--yellow)'>It comes back too slowly:</b> raise Kp by 0.5. If it always sits on one side, raise Ki by 0.1."
       : "<b style='color:var(--yellow)'>Too far off at the start:</b> start it closer to the middle, or raise Kp by 0.5.";
     $("#pid-note").innerHTML = `${n} readings, worst <b>${worst.toFixed(1)} cm</b> off the middle, stopped at ${esc(why)}. ${tip}`;
-    if (errs.length) mark(3, ok);
+    if (errs.length) mark(5, ok);
     drawAll();
   }
 }
-$("#motor-apply").onclick = () => { if (ST.trim != null) { setValue(10, ST.trim); $("#motor-fix").hidden = true; toast("TRIM " + ST.trim + ": test again"); } };
+$("#motor-apply").onclick = () => {
+  const m = ST.motorFix; if (!m) return;
+  setValue(10, m.start); setTimeout(() => setValue(25, Math.round(m.ff * 1000) / 1000), 300);
+  $("#motor-fix").hidden = true; toast("Applied: now do the SPEED TEST");
+};
+$("#simreset").onclick = () => {
+  if (!confirm("Put back the simulation tuning for " + (ST.maze ? "SCHOOL" : "HOME") + "? (Measured numbers and colours stay.)")) return;
+  send("u0");
+};
 
 /* ---------- graphs: orange = cm off the middle, blue = degrees it points ---------- */
 function newGraph() { ST.graph = { for: ST.graphFor, pts: [], marks: [] }; ST.graphs[ST.graphFor] = ST.graph; drawOne(ST.graph); }
@@ -959,7 +1039,11 @@ $$("[data-key]").forEach(b => {
 function stopHold() { clearInterval(holdTimer); holdTimer = null; $$("[data-key]").forEach(b => b.classList.remove("held")); }
 
 /* ================= RUN ================= */
-$("#go").onclick = () => { if (send("g")) startGraphFor("run"); };
+$("#go").onclick = () => {
+  if (!LIVE.char) { toast("Connect first"); return; }
+  useMaze(tabMaze);
+  setTimeout(() => { if (send("g")) startGraphFor("run"); }, tabMaze === ST.maze ? 0 : 800);
+};
 $("#x").onclick = () => send("x");
 $("#stopall").onclick = () => { stopHold(); send("x"); };
 $("#next").onclick = () => send("j");
@@ -979,13 +1063,13 @@ function renderRoute() {
 }
 
 function gotReport(p) {
-  const [, result, secs, cells, turns, shortcut, lostFlag, worst] = p;
-  if (!ST.step && result !== "STOPPED") mark(5, result === "HOME");   // a full run counts for ladder step 5
+  const [, result, secs, cells, turns, shortcut, lostFlag, worst, worstTurn] = p;
+  if (!ST.step && result !== "STOPPED") mark(7, result === "HOME");   // a full run counts for ladder step 5
   const col = result === "HOME" ? "var(--green)" : "var(--red)";
   const say = {
     HOME: "Made it home and parked.",
     STOPPED: "You stopped it.",
-    STUCK: "A wheel stopped turning for 1 s. Check for a jam, or raise CRAWL / TURN CRAWL.",
+    STUCK: "A wheel stopped turning for 1 s. Check for a jam or a wall, then the SPEED TEST.",
   }[result] || "";
   $("#report").innerHTML = `<div class="result" style="color:${col}">${esc(result)}</div>
     <div class="report">
@@ -993,29 +1077,40 @@ function gotReport(p) {
       <div class="tile"><span class="k">STOPS</span><span class="big">${+cells}</span></div>
       <div class="tile"><span class="k">TURNS</span><span class="big">${+turns}</span></div>
       <div class="tile"><span class="k">WORST OFF MIDDLE</span><span class="big">${worst != null ? (+worst).toFixed(1) + " cm" : "--"}</span></div>
+      <div class="tile"><span class="k">WORST TURN MISS</span><span class="big">${worstTurn != null ? (+worstTurn > 0 ? "+" : "") + (+worstTurn) + " p" : "--"}</span></div>
       <div class="tile"><span class="k">RUN</span><span class="big" style="font-size:16px">${+shortcut ? "SHORTCUT" : "EXPLORE"}</span></div>
     </div>
     <div>${say}${+lostFlag ? " It went into LOST mode on the way (the route memory said a way that was blocked), so it used the left-hand rule." : ""}</div>`;
   const runs = store.get("runs", []);
-  runs.unshift({ t: Date.now(), result, secs: +secs, cells: +cells, shortcut: +shortcut, speed: ST.set[1] });
+  runs.unshift({ t: Date.now(), maze: ST.maze, result, secs: +secs, cells: +cells, shortcut: +shortcut, speed: ST.set[1] });
   runs.length = Math.min(runs.length, 20); store.put("runs", runs); renderRuns();
   toast("Run over: " + result);
 }
 function renderRuns() {
   const runs = store.get("runs", []);
-  $("#runs").innerHTML = runs.map(r => `<div>${new Date(r.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}  ${esc(r.result)}  ${r.secs.toFixed(1)}s  ${r.cells} stops  ${r.shortcut ? "shortcut" : "explore"}  speed ${r.speed ?? "?"}</div>`).join("");
+  $("#runs").innerHTML = runs.map(r => `<div>${new Date(r.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}  ${r.maze ? "SCHOOL" : "HOME"}  ${esc(r.result)}  ${r.secs.toFixed(1)}s  ${r.cells} stops  ${r.shortcut ? "shortcut" : "explore"}  speed ${r.speed ?? "?"}</div>`).join("");
 }
 
 /* ================= tabs ================= */
-let tab = "drive";
+// HOME / SCHOOL tabs: the robot keeps a full set of settings, colours and route for
+// each maze. Opening a tab for the other maze switches the robot to it (n0 / n1).
+let tab = "run", tabMaze = 0;
+function useMaze(m) {
+  if (m == null || m === ST.maze || !LIVE.char) return;
+  send("n" + m);
+  toast("Robot switched to the " + (m ? "SCHOOL" : "HOME") + " maze");
+}
 $$("nav button").forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
   $$("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
   $$(".page").forEach(pg => pg.hidden = pg.id !== "p-" + tab);
+  if (b.dataset.maze != null) { tabMaze = +b.dataset.maze; useMaze(tabMaze); }
+  $$(".tabtitle").forEach(h => h.textContent = (tabMaze ? "SCHOOL" : "HOME") + (h.closest("#p-run") ? " RUN" : " · TEST LADDER"));
   drawAll();   // a hidden canvas has no width, so redraw once it shows
 });
 $("#connect").onclick = connect;
 
+$$(".tabtitle").forEach(h => h.textContent = h.closest("#p-run") ? "HOME RUN" : "HOME · TEST LADDER");
 buildTune(); renderChanges(); renderMaze(); renderStep(); renderRuns(); renderRoute();
 </script>
 </body>
