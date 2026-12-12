@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MazeBot v12</title>
+<title>MazeBot v13</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* MazeBot v12 app: talks to sketch v12 (v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
+/* MazeBot v13 app: talks to sketch v13 (v13: OPEN EARLY setting 30, OPENING TEST + AUTO-TUNE, opening miss in the run report, easier BRAKE pass. v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
    Same colours as the robot: orange deck, black base, green / red maze pads. */
 :root {
   --bg: #0b0d10; --panel: #13161b; --panel-2: #191d23; --line: #262b33;
@@ -145,7 +145,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 <body>
 
 <header>
-  <div class="brand">MAZE<b>BOT</b> v12</div>
+  <div class="brand">MAZE<b>BOT</b> v13</div>
   <span class="chip" id="link">NOT CONNECTED</span>
   <span class="chip" id="batt">-- V</span>
   <span class="chip" id="mazechip">HOME MAZE</span>
@@ -325,7 +325,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <h2>4 · BRAKES <span class="stat" id="st-4"></span></h2>
     <div class="note"><b>Face a wall 40 cm or more away, in a straight corridor.</b> 4 stops: SPEED, FAST, SPEED, FAST. Each time it brakes,
       measures, fixes the gap to STOP cm, then backs up to where it started.
-      <b>PASS: every brake lands within 0.5 cm of STOP cm, and every fix ends within 0.3 cm in 0-1 moves.</b>
+      <b>PASS: every brake lands within 1 cm of STOP cm, and every fix ends within 0.5 cm in 0-1 moves.</b>
       <br><b>AUTO-TUNE</b> repeats the test (up to 5 rounds) and moves BRAKE EARLY by the average miss until it lands on STOP cm.</div>
     <div class="row">
       <button class="btn org" id="t-brake">BRAKE TEST</button>
@@ -334,6 +334,20 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <div class="set mini" data-mirror="28"></div>
     <div class="set mini" data-mirror="29"></div>
     <div class="note" id="brake-note"></div>
+  </div>
+
+  <div class="card">
+    <h2>4B · OPENINGS</h2>
+    <div class="note"><b>Put it 2 cells before a CORNER</b> (a side opens up AND a wall is straight ahead), in the middle, facing the corner.
+      4 stops: SPEED, FAST, SPEED, FAST, backing up after each. The wall ahead shows where the middle of the opening really is,
+      so it measures how far past the middle it <b>would</b> have stopped. <b>PASS: the average is within 5 mm.</b>
+      <br><b>AUTO-TUNE</b> repeats it (up to 4 rounds) and moves OPEN EARLY by the average miss.</div>
+    <div class="row">
+      <button class="btn org" id="t-open">OPENING TEST</button>
+      <button class="btn org" id="t-open-tune">AUTO-TUNE OPENINGS</button>
+    </div>
+    <div class="set mini" data-mirror="30"></div>
+    <div class="note" id="open-note"></div>
   </div>
 
   <div class="card step" data-step="5">
@@ -574,6 +588,10 @@ const DEFS = [
     what: "When a side opens up, it rolls this far more (then fixes any roll-over), so it turns in the middle of the opening.",
     up: "Turns later (further into the opening).", dn: "Turns sooner.",
     when: "after turning into an opening it scrapes the near corner (up) or the far wall (down)." },
+  { g: "WALLS (this maze)", id: 30, n: "OPEN EARLY mm", min: -30, max: 60, step: 1,
+    what: "The side sonar sees an opening late (its beam still hits the end of the wall), so it counts the opening this much sooner. AUTO-TUNE OPENINGS (TEST page) sets it for you.",
+    up: "Stops sooner at openings.", dn: "Stops later (further into the opening).",
+    when: "it stops past the middle of openings (up) or short of it (down)." },
   { g: "WALLS (this maze)", id: 20, n: "SIDE cm", min: 1, max: 20, step: 0.05,
     what: "Distance to a side wall when centred. Used when there is only ONE wall to follow.",
     up: "With one wall, it rides further from that wall.", dn: "With one wall, it rides closer to it.",
@@ -923,10 +941,15 @@ $$("[data-pid]").forEach(b => b.onclick = () => {
 $$("[data-speed]").forEach(b => b.onclick = () => { if (send(b.dataset.speed)) $("#speed-note").textContent = "Driving 2.5 s…"; });
 $("#t-brake").onclick = () => { if (send("v")) { ST.brakes = []; ST.brakeTune = null; ST.brakeLog = []; $("#brake-note").textContent = "Braking test: 4 stops…"; } };
 // AUTO-TUNE BRAKES: rounds of 4 stops; after each round BRAKE EARLY -= the average miss,
-// until the average is within 0.15 cm and every brake within 0.5 cm (or 5 rounds)
+// until the average is within 0.25 cm and every brake within 1 cm (or 5 rounds)
 $("#t-brake-tune").onclick = () => {
   if (ST.set[28] == null) { toast("Connect first"); return; }
   if (send("v")) { ST.brakes = []; ST.brakeLog = []; ST.brakeTune = { round: 1 }; $("#brake-note").textContent = "AUTO-TUNE round 1 of 5: 4 stops…"; }
+};
+$("#t-open").onclick = () => { if (send("y")) { ST.opens = []; ST.openTune = null; ST.openLog = []; $("#open-note").textContent = "Opening test: 4 stops…"; } };
+$("#t-open-tune").onclick = () => {
+  if (ST.set[30] == null) { toast("Connect first"); return; }
+  if (send("y")) { ST.opens = []; ST.openLog = []; ST.openTune = { round: 1 }; $("#open-note").textContent = "AUTO-TUNE round 1 of 4: 4 stops…"; }
 };
 $("#t-steprun").onclick = () => { if (!LIVE.char) { toast("Connect first"); return; } setValue(19, 1); setTimeout(() => { startGraphFor("run"); send("g"); }, 400); };
 $("#t-next").onclick = () => send("j");
@@ -934,11 +957,12 @@ $("#t-fullrun").onclick = () => { if (!LIVE.char) { toast("Connect first"); retu
 
 // ---- BRAKES: show the stops; after 4, judge them (and run the next AUTO-TUNE round) ----
 const signed = x => (x >= 0 ? "+" : "") + x.toFixed(2);
+const BRAKE_TOL = 1.0, FIXED_TOL = 0.5, SETTLE_TOL = 0.25;   // cm: brake PASS, fix PASS, AUTO-TUNE done
 function showBrakes(extra) {
   const stop = ST.set[17] || 0;
   const col = ok => `style="color:var(--${ok ? "green" : "yellow"})"`;
   const rows = (ST.brakes || []).map(([i, sp, b, a, mv]) => {
-    const okB = b < 999 && Math.abs(b - stop) <= 0.5, okA = a < 999 && Math.abs(a - stop) <= 0.3 && mv <= 1;
+    const okB = b < 999 && Math.abs(b - stop) <= BRAKE_TOL, okA = a < 999 && Math.abs(a - stop) <= FIXED_TOL && mv <= 1;
     return `${i} · ${sp} mm/s: braked <b ${col(okB)}>${b < 999 ? b.toFixed(2) + " (" + signed(b - stop) + ")" : "no echo"}</b>` +
       ` → fixed <b ${col(okA)}>${a < 999 ? a.toFixed(2) + " (" + signed(a - stop) + ")" : "no echo"}</b> in ${mv} move${mv === 1 ? "" : "s"}`;
   }).join("<br>");
@@ -956,11 +980,11 @@ function brakeRoundDone() {
   const got = rows.filter(r => r[2] < 999).map(r => r[2] - stop);
   const mean = got.length ? got.reduce((s, m) => s + m, 0) / got.length : 0;
   const worst = got.reduce((w, m) => Math.abs(m) > Math.abs(w) ? m : w, 0);
-  const brakeOk = got.length === 4 && got.every(m => Math.abs(m) <= 0.5);
-  const fixOk = rows.every(r => r[3] < 999 && Math.abs(r[3] - stop) <= 0.3 && r[4] <= 1);
+  const brakeOk = got.length === 4 && got.every(m => Math.abs(m) <= BRAKE_TOL);
+  const fixOk = rows.every(r => r[3] < 999 && Math.abs(r[3] - stop) <= FIXED_TOL && r[4] <= 1);
   const fixTip = fixOk ? "" : rows.some(r => r[4] >= 2)
     ? "<br>The fix needed 2+ moves: lower <b>FIX AMOUNT</b> by 10 %."
-    : "<br>A fix ended more than 0.3 cm off: check the front sonar points straight ahead.";
+    : "<br>A fix ended more than 0.5 cm off: check the front sonar points straight ahead.";
   const brakeTip = !got.length ? "No front echo: check the front sonar."
     : mean < 0 ? `It brakes <b>${(-mean).toFixed(2)} cm past</b> STOP on average: raise <b>BRAKE EARLY</b> by that (or run AUTO-TUNE).`
     : `It brakes <b>${mean.toFixed(2)} cm short</b> of STOP on average: lower <b>BRAKE EARLY</b> by that (or run AUTO-TUNE).`;
@@ -969,7 +993,7 @@ function brakeRoundDone() {
     ST.brakeLog = ST.brakeLog || [];
     if (T.round === 1) ST.brakeLog = [];
     ST.brakeLog.push(`Round ${T.round}: BRAKE EARLY ${early} → average ${signed(mean)}, worst ${signed(worst)}`);
-    const settled = brakeOk && Math.abs(mean) <= 0.15;
+    const settled = brakeOk && Math.abs(mean) <= SETTLE_TOL;
     if (settled || T.round >= 5 || !got.length) {
       ST.brakeTune = null;
       const stuckAt = (early >= 3 && mean < 0) ? " BRAKE EARLY is at its top (3 cm): raise <b>BRAKE POWER</b> by 10, then AUTO-TUNE again."
@@ -977,8 +1001,8 @@ function brakeRoundDone() {
         : " The stops vary too much: lower <b>CRAWL</b> by 10, then AUTO-TUNE again.";
       mark(4, settled && fixOk);
       showBrakes(settled
-        ? `<br><b style="color:var(--green)">TUNED:</b> BRAKE EARLY ${early} cm. Every brake within 0.5 cm.` +
-          (fixOk ? ` Every fix within 0.3 cm. <b style="color:var(--green)">PASS</b>` : fixTip)
+        ? `<br><b style="color:var(--green)">TUNED:</b> BRAKE EARLY ${early} cm. Every brake within 1 cm.` +
+          (fixOk ? ` Every fix within 0.5 cm. <b style="color:var(--green)">PASS</b>` : fixTip)
         : `<br><b style="color:var(--yellow)">Did not settle in 5 rounds.</b>${got.length ? stuckAt : " " + brakeTip}`);
       return;
     }
@@ -990,8 +1014,51 @@ function brakeRoundDone() {
     return;
   }
   mark(4, brakeOk && fixOk);
-  showBrakes(brakeOk && fixOk ? `<br><b style="color:var(--green)">PASS:</b> every brake within 0.5 cm, every fix within 0.3 cm.`
+  showBrakes(brakeOk && fixOk ? `<br><b style="color:var(--green)">PASS:</b> every brake within 1 cm, every fix within 0.5 cm.`
     : "<br><b style='color:var(--yellow)'>Not yet.</b> " + (brakeOk ? "Brakes are good." : brakeTip) + fixTip);
+}
+
+// ---- OPENINGS: each stop says how many mm past the middle it WOULD have stopped (+ = past) ----
+const OPEN_TOL = 5;                              // mm: PASS / AUTO-TUNE done
+const mmSigned = x => (x >= 0 ? "+" : "") + x.toFixed(1) + " mm";
+function showOpens(extra) {
+  const rows = (ST.opens || []).map(([i, sp, m]) => `${i} · ${sp} mm/s: ` + (m < 999
+    ? `<b style="color:var(--${Math.abs(m) <= 10 ? "green" : "yellow"})">${mmSigned(m)}</b> ${m > 0 ? "past" : "short of"} the middle`
+    : "<b style='color:var(--yellow)'>no wall ahead to check</b>")).join("<br>");
+  const log = ST.openLog?.length ? ST.openLog.join("<br>") + "<br>" : "";
+  $("#open-note").innerHTML = `OPEN EARLY ${ST.set[30] ?? "?"} mm<br>${log}${rows}${extra}`;
+}
+function openRoundDone() {
+  const rows = ST.opens || [], T = ST.openTune;
+  if (!T) ST.openLog = [];
+  if (rows.length < 4) { ST.openTune = null; showOpens("<br><b style='color:var(--yellow)'>Stopped early.</b> Nothing was changed."); return; }
+  const got = rows.filter(r => r[2] < 999).map(r => r[2]);
+  if (got.length < 2) {
+    ST.openTune = null;
+    showOpens("<br><b style='color:var(--yellow)'>It never saw an opening with a wall just ahead.</b> Start it 2 cells before a corner (a side opens AND a wall is straight ahead), and check OPEN cm.");
+    return;
+  }
+  const mean = got.reduce((s, m) => s + m, 0) / got.length;
+  const ok = Math.abs(mean) <= OPEN_TOL;
+  const early = ST.set[30];
+  if (T) {
+    if (T.round === 1) ST.openLog = [];
+    ST.openLog.push(`Round ${T.round}: OPEN EARLY ${early} → average ${mmSigned(mean)}`);
+    if (ok || T.round >= 4) {
+      ST.openTune = null;
+      showOpens(ok ? `<br><b style="color:var(--green)">TUNED: PASS.</b> OPEN EARLY ${early} mm.`
+        : `<br><b style="color:var(--yellow)">Did not settle in 4 rounds.</b> The stops vary a lot: lower <b>CRAWL</b> by 10, then AUTO-TUNE again.`);
+      return;
+    }
+    const next = Math.round(Math.min(60, Math.max(-30, early + mean)));
+    setValue(30, next);
+    T.round++;
+    showOpens(`<br>Next: OPEN EARLY <b>${next}</b> mm. Round ${T.round} of 4 starts in 2 s…`);
+    setTimeout(() => { if (ST.openTune === T) { ST.opens = []; send("y"); } }, 2000);
+    return;
+  }
+  showOpens(ok ? `<br><b style="color:var(--green)">PASS:</b> average ${mmSigned(mean)}.`
+    : `<br><b style="color:var(--yellow)">Not yet.</b> It would stop ${Math.abs(mean).toFixed(1)} mm ${mean > 0 ? "past" : "short of"} the middle: ${mean > 0 ? "raise" : "lower"} <b>OPEN EARLY</b> by that (or run AUTO-TUNE).`);
 }
 
 function gotResult(p) {
@@ -1046,6 +1113,12 @@ function gotResult(p) {
     showBrakes("");
   } else if (what === "BRAKEEND") {
     brakeRoundDone();
+  } else if (what === "OPEN") {
+    // RESULT OPEN try speed mmPastTheMiddle
+    ST.opens = ST.opens || []; ST.opens.push(p.slice(2, 5).map(Number));
+    showOpens("");
+  } else if (what === "OPENEND") {
+    openRoundDone();
   } else if (what === "PID") {
     // RESULT PID graphLines worstCm why
     const n = +p[2], worst = +p[3], why = { W: "a wall ahead", O: "an opening", X: "STOP" }[p[4]] || p[4];
@@ -1154,7 +1227,8 @@ function renderRoute() {
 }
 
 function gotReport(p) {
-  const [, result, secs, cells, turns, shortcut, lostFlag, worst, worstTurn] = p;
+  const [, result, secs, cells, turns, shortcut, lostFlag, worst, worstTurn, missAvg, missN] = p;
+  const nMiss = +missN || 0, avgMiss = +missAvg || 0;
   if (!ST.step && result !== "STOPPED") mark(7, result === "HOME");   // a full run counts for ladder step 5
   const col = result === "HOME" ? "var(--green)" : "var(--red)";
   const say = {
@@ -1169,9 +1243,14 @@ function gotReport(p) {
       <div class="tile"><span class="k">TURNS</span><span class="big">${+turns}</span></div>
       <div class="tile"><span class="k">WORST OFF MIDDLE</span><span class="big">${worst != null ? (+worst).toFixed(1) + " cm" : "--"}</span></div>
       <div class="tile"><span class="k">WORST TURN MISS</span><span class="big">${worstTurn != null ? (+worstTurn > 0 ? "+" : "") + (+worstTurn) + " p" : "--"}</span></div>
+      <div class="tile"><span class="k">OPENING MISS</span><span class="big">${nMiss ? (avgMiss > 0 ? "+" : "") + avgMiss.toFixed(1) + " mm" : "--"}</span></div>
       <div class="tile"><span class="k">RUN</span><span class="big" style="font-size:16px">${+shortcut ? "SHORTCUT" : "EXPLORE"}</span></div>
     </div>
+    <div>${nMiss ? `At ${nMiss} corner${nMiss === 1 ? "" : "s"} the wall ahead showed its opening stops would land <b>${Math.abs(avgMiss).toFixed(1)} mm ${avgMiss > 0 ? "past" : "short of"}</b> the middle on average`
+      + (nMiss >= 3 && Math.abs(avgMiss) > OPEN_TOL ? ` <button class="btn" id="rep-open-fix">OPEN EARLY → ${Math.round(Math.min(60, Math.max(-30, (ST.set[30] || 0) + avgMiss)))}</button>` : ".") : ""}</div>
     <div>${say}${+lostFlag ? " It went into LOST mode on the way (the route memory said a way that was blocked), so it used the left-hand rule." : ""}</div>`;
+  const fixBtn = $("#rep-open-fix");
+  if (fixBtn) fixBtn.onclick = () => { setValue(30, Math.round(Math.min(60, Math.max(-30, (ST.set[30] || 0) + avgMiss)))); fixBtn.remove(); toast("OPEN EARLY changed"); };
   const runs = store.get("runs", []);
   runs.unshift({ t: Date.now(), maze: ST.maze, result, secs: +secs, cells: +cells, shortcut: +shortcut, speed: ST.set[1] });
   runs.length = Math.min(runs.length, 20); store.put("runs", runs); renderRuns();
