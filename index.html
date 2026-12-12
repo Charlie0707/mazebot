@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MazeBot v13</title>
+<title>MazeBot v15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* MazeBot v13 app: talks to sketch v13 (v13: OPEN EARLY setting 30, OPENING TEST + AUTO-TUNE, opening miss in the run report, easier BRAKE pass. v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
+/* MazeBot v15 app: talks to sketch v15 (v15: LIVE numbers hold still unless they move 0.5 cm, OPENING TEST removed (the run report measures it), STUCK backs off and carries on. v13: OPEN EARLY setting 30, OPENING TEST + AUTO-TUNE, opening miss in the run report, easier BRAKE pass. v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
    Same colours as the robot: orange deck, black base, green / red maze pads. */
 :root {
   --bg: #0b0d10; --panel: #13161b; --panel-2: #191d23; --line: #262b33;
@@ -145,7 +145,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 <body>
 
 <header>
-  <div class="brand">MAZE<b>BOT</b> v13</div>
+  <div class="brand">MAZE<b>BOT</b> v15</div>
   <span class="chip" id="link">NOT CONNECTED</span>
   <span class="chip" id="batt">-- V</span>
   <span class="chip" id="mazechip">HOME MAZE</span>
@@ -338,14 +338,11 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 
   <div class="card">
     <h2>4B · OPENINGS</h2>
-    <div class="note"><b>Put it 2 cells before a CORNER</b> (a side opens up AND a wall is straight ahead), in the middle, facing the corner.
-      4 stops: SPEED, FAST, SPEED, FAST, backing up after each. The wall ahead shows where the middle of the opening really is,
-      so it measures how far past the middle it <b>would</b> have stopped. <b>PASS: the average is within 5 mm.</b>
-      <br><b>AUTO-TUNE</b> repeats it (up to 4 rounds) and moves OPEN EARLY by the average miss.</div>
-    <div class="row">
-      <button class="btn org" id="t-open">OPENING TEST</button>
-      <button class="btn org" id="t-open-tune">AUTO-TUNE OPENINGS</button>
-    </div>
+    <div class="note">No test here: <b>every run measures it.</b> At each corner the wall ahead shows where the middle really was,
+      so the robot works out how far past the middle an opening stop <b>would</b> have gone.
+      After a run, the REPORT shows <b>OPENING MISS</b> and a button that moves OPEN EARLY by it.
+      <br>Corners always stop on the wall. OPEN EARLY only moves the stops at open crossings
+      (stopping past the middle there = raise it).</div>
     <div class="set mini" data-mirror="30"></div>
     <div class="note" id="open-note"></div>
   </div>
@@ -619,7 +616,7 @@ const PRESETS = {
 const LETTER = { L: "LEFT", S: "STRAIGHT", R: "RIGHT", B: "TURN AROUND" };
 const MSG = {
   1: "Ready", 2: "No colour sensor found", 3: "Colours not taught: teach FLOOR, RED, GREEN",
-  4: "A saved route is in memory", 5: "STUCK: a wheel stopped turning", 6: "Can't teach: no colour sensor",
+  4: "A saved route is in memory", 5: "STUCK: a wheel stopped. Backing off 3 cm (a run never gives up)", 6: "Can't teach: no colour sensor",
   7: "Memory says STRAIGHT here: driving on", 8: "Side opening: rolling to its middle",
   9: "Battery under 7.0 V: charge it", 10: "Teach FLOOR, RED and GREEN first",
   11: "SHORTCUT run: following the saved route", 12: "EXPLORE run: left-hand rule", 13: "STEP: press NEXT",
@@ -736,8 +733,17 @@ function barsHtml(id) {
 }
 $("#d-bars").innerHTML = barsHtml("d");
 $("#l-bars").innerHTML = barsHtml("l");
+// HOLD: a number on screen only changes when it moves 0.5 cm or more (sonar jitter
+// stays off the screen). Display only: the robot still uses every reading.
+const HOLD_CM = 0.5, shown = {};
+function held(n, cm) {
+  const old = shown[n];
+  if (old == null || cm >= 999 || old >= 999 || Math.abs(cm - old) >= HOLD_CM) shown[n] = cm;
+  return shown[n];
+}
 function setBar(id, n, cm, wallBelow) {
   const fill = $(`#${id}-${n}`), val = $(`#${id}-${n}v`);
+  cm = held(n, cm);
   const far = cm >= 999;
   const wall = !far && cm < wallBelow;
   fill.style.width = (far ? 100 : Math.min(100, cm / 40 * 100)) + "%";
@@ -945,11 +951,6 @@ $("#t-brake").onclick = () => { if (send("v")) { ST.brakes = []; ST.brakeTune = 
 $("#t-brake-tune").onclick = () => {
   if (ST.set[28] == null) { toast("Connect first"); return; }
   if (send("v")) { ST.brakes = []; ST.brakeLog = []; ST.brakeTune = { round: 1 }; $("#brake-note").textContent = "AUTO-TUNE round 1 of 5: 4 stops…"; }
-};
-$("#t-open").onclick = () => { if (send("y")) { ST.opens = []; ST.openTune = null; ST.openLog = []; $("#open-note").textContent = "Opening test: 4 stops…"; } };
-$("#t-open-tune").onclick = () => {
-  if (ST.set[30] == null) { toast("Connect first"); return; }
-  if (send("y")) { ST.opens = []; ST.openLog = []; ST.openTune = { round: 1 }; $("#open-note").textContent = "AUTO-TUNE round 1 of 4: 4 stops…"; }
 };
 $("#t-steprun").onclick = () => { if (!LIVE.char) { toast("Connect first"); return; } setValue(19, 1); setTimeout(() => { startGraphFor("run"); send("g"); }, 400); };
 $("#t-next").onclick = () => send("j");
