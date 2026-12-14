@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MazeBot v15</title>
+<title>MazeBot v16</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* MazeBot v15 app: talks to sketch v15 (v15: LIVE numbers hold still unless they move 0.5 cm, OPENING TEST removed (the run report measures it), STUCK backs off and carries on. v13: OPEN EARLY setting 30, OPENING TEST + AUTO-TUNE, opening miss in the run report, easier BRAKE pass. v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
+/* MazeBot v16 app: talks to sketch v16 (v16: ONE maze only, the 9 in cardboard maze: no HOME/SCHOOL tabs, no n0/n1. v15: LIVE numbers hold still unless they move 0.5 cm, OPENING TEST removed (the run report measures it), STUCK backs off and carries on. v13: OPEN EARLY setting 30, OPENING TEST + AUTO-TUNE, opening miss in the run report, easier BRAKE pass. v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
    Same colours as the robot: orange deck, black base, green / red maze pads. */
 :root {
   --bg: #0b0d10; --panel: #13161b; --panel-2: #191d23; --line: #262b33;
@@ -145,10 +145,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 <body>
 
 <header>
-  <div class="brand">MAZE<b>BOT</b> v15</div>
+  <div class="brand">MAZE<b>BOT</b> v16</div>
   <span class="chip" id="link">NOT CONNECTED</span>
   <span class="chip" id="batt">-- V</span>
-  <span class="chip" id="mazechip">HOME MAZE</span>
+  <span class="chip" id="mazechip">9 in MAZE</span>
   <span class="grow"></span>
   <button class="btn org small" id="connect">CONNECT</button>
   <button class="btn stop small" id="stopall">STOP</button>
@@ -220,7 +220,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <div class="note">Sets the 5 speeds at once (mm/s). Start on SLOW until it finishes the maze, then try MEDIUM.</div>
     <h2>SIM TUNING</h2>
     <div class="row"><button class="btn" id="simreset">BACK TO SIM TUNING</button></div>
-    <div class="note">Puts back every tuning number the simulation picked for <b class="mzname">this</b> maze. Keeps the measured ones (turns, wheel, STOP, OPEN, ADVANCE, SIDE, CELL, START POWER, SPEED FF) and the colours.</div>
+    <div class="note">Puts back every tuning number the simulation picked for the maze. Keeps the measured ones (turns, wheel, STOP, OPEN, ADVANCE, SIDE, CELL, START POWER, SPEED FF) and the colours.</div>
     <h2>KNOWN GOOD</h2>
     <div class="row">
       <button class="btn go" id="kg-save">SAVE AS KNOWN GOOD</button>
@@ -252,7 +252,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       <button class="btn" data-teach="1" style="color:var(--red)">RED</button>
       <button class="btn" data-teach="2" style="color:var(--green)">GREEN</button>
     </div>
-    <div class="note" id="teach-note">Each maze keeps its own colours. Put the robot on the floor and press FLOOR. Then on the red square, RED. Then the green square, GREEN.
+    <div class="note" id="teach-note">Put the robot on the floor and press FLOOR. Then on the red square, RED. Then the green square, GREEN.
       Do it again in a new room (the light changes). Check the LIVE page: it should name each one right.</div>
   </div>
 
@@ -436,13 +436,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 </main>
 
 <nav>
-  <button data-tab="run" data-maze="0" aria-selected="true">HOME RUN</button>
-  <button data-tab="tune" data-maze="0">TUNE HOME</button>
-  <button data-tab="test" data-maze="0">TEST HOME</button>
+  <button data-tab="run" aria-selected="true">RUN</button>
+  <button data-tab="tune">TUNE</button>
+  <button data-tab="test">TEST</button>
   <button data-tab="drive">DRIVE</button>
-  <button data-tab="run" data-maze="1">SCHOOL RUN</button>
-  <button data-tab="tune" data-maze="1">TUNE SCHOOL</button>
-  <button data-tab="test" data-maze="1">TEST SCHOOL</button>
   <button data-tab="live">LIVE</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -456,7 +453,7 @@ function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add
 /* ================= what we know about the robot ================= */
 const ST = {
   set: {},            // setting id -> value (from U lines)
-  maze: 0,
+  maze: 1,            // ONE maze now. Kept at 1 so the saved known-good / ladder (they were the SCHOOL maze's) still load
   live: null,         // last L line
   path: "",           // this run's route letters (PATH line)
   saved: "",          // the saved route (SAVED line)
@@ -572,28 +569,28 @@ const DEFS = [
     up: "Turns further.", dn: "Turns less.",
     when: "the right turns land short or long." },
 
-  { g: "WALLS (this maze)", id: 17, n: "STOP cm", min: 2, max: 30, step: 0.1,
+  { g: "WALLS", id: 17, n: "STOP cm", min: 2, max: 30, step: 0.1,
     what: "It stops when a wall ahead is this close. Then it measures again and creeps forward or back until it is exactly this far.",
     up: "Stops further from the wall.", dn: "Stops closer to it.",
     when: "it touches front walls (up) or stops too far back to see the side openings (down)." },
-  { g: "WALLS (this maze)", id: 18, n: "OPEN cm", min: 5, max: 60, step: 0.5,
+  { g: "WALLS", id: 18, n: "OPEN cm", min: 5, max: 60, step: 0.5,
     what: "A side (or the front) further away than this counts as OPEN.",
     up: "Needs a bigger gap before it calls it open.",
     dn: "Calls openings sooner. Too low = it sees openings that aren't there when it wobbles.",
     when: "it stops in the middle of a corridor for no reason (up) or drives past real openings (down)." },
-  { g: "WALLS (this maze)", id: 14, n: "ADVANCE mm", min: 0, max: 300, step: 1,
+  { g: "WALLS", id: 14, n: "ADVANCE mm", min: 0, max: 300, step: 1,
     what: "When a side opens up, it rolls this far more (then fixes any roll-over), so it turns in the middle of the opening.",
     up: "Turns later (further into the opening).", dn: "Turns sooner.",
     when: "after turning into an opening it scrapes the near corner (up) or the far wall (down)." },
-  { g: "WALLS (this maze)", id: 30, n: "OPEN EARLY mm", min: -30, max: 60, step: 1,
+  { g: "WALLS", id: 30, n: "OPEN EARLY mm", min: -30, max: 60, step: 1,
     what: "The side sonar sees an opening late (its beam still hits the end of the wall), so it counts the opening this much sooner. AUTO-TUNE OPENINGS (TEST page) sets it for you.",
     up: "Stops sooner at openings.", dn: "Stops later (further into the opening).",
     when: "it stops past the middle of openings (up) or short of it (down)." },
-  { g: "WALLS (this maze)", id: 20, n: "SIDE cm", min: 1, max: 20, step: 0.05,
+  { g: "WALLS", id: 20, n: "SIDE cm", min: 1, max: 20, step: 0.05,
     what: "Distance to a side wall when centred. Used when there is only ONE wall to follow.",
     up: "With one wall, it rides further from that wall.", dn: "With one wall, it rides closer to it.",
     when: "put it centred in a corridor and read LEFT and RIGHT on the LIVE page." },
-  { g: "WALLS (this maze)", id: 21, n: "CELL mm", min: 100, max: 400, step: 0.1,
+  { g: "WALLS", id: 21, n: "CELL mm", min: 100, max: 400, step: 0.1,
     what: "One cell, wall centre to wall centre. After each stop it ignores side openings for 60% of this.",
     up: "Ignores openings for longer after a stop.", dn: "Looks for openings sooner.",
     when: "measure one cell with a tape." },
@@ -608,7 +605,7 @@ const DEFS = [
     when: "you change the motors." },
 ];
 const PRESETS = {
-  slow:   { 1: 110, 2: 60, 3: 150, 4: 80,  5: 45 },   // the sim picked about MEDIUM for both mazes
+  slow:   { 1: 110, 2: 60, 3: 150, 4: 80,  5: 45 },   // the sim picked about MEDIUM
   medium: { 1: 140, 2: 75, 3: 200, 4: 100, 5: 55 },
   fast:   { 1: 180, 2: 85, 3: 250, 4: 130, 5: 65 },
 };
@@ -690,7 +687,7 @@ function showLink() {
   $("#link").textContent = on ? "LIVE · " + (LIVE.dev.name || "HM-10") : "NOT CONNECTED";
   $("#link").className = "chip " + (on ? "good" : "");
   $("#connect").textContent = on ? "DISCONNECT" : "CONNECT";
-  if (on) { send("u"); setTimeout(() => send("m"), 500); setTimeout(() => useMaze(tab === "drive" || tab === "live" ? null : tabMaze), 1200); }
+  if (on) { send("u"); setTimeout(() => send("m"), 500); }
 }
 
 /* ================= every line from the robot comes here ================= */
@@ -711,8 +708,6 @@ function onRobotLine(ln) {
     think(msgText(p));
   } else if (k === "U") {
     gotSetting(+p[1], +p[2]);
-  } else if (k === "MAZE") {
-    ST.maze = +p[1]; renderMaze();
   } else if (k === "PATH") {
     ST.path = p[1] === "-" ? "" : (p[1] || ""); renderRoute();
   } else if (k === "SAVED") {
@@ -880,8 +875,8 @@ $$("[data-preset]").forEach(b => b.onclick = () => {
 });
 function kgShow() {
   const kg = store.get("known", {})[ST.maze];
-  $("#kg-note").textContent = kg ? `Known good for the ${ST.maze ? "SCHOOL" : "HOME"} maze saved ${new Date(kg.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}.`
-    : "Nothing saved for this maze yet. When a run works, save it here, so you can always get back to it.";
+  $("#kg-note").textContent = kg ? `Known good saved ${new Date(kg.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}.`
+    : "Nothing saved yet. When a run works, save it here, so you can always get back to it.";
 }
 $("#kg-save").onclick = () => {
   if (DEFS.some(d => ST.set[d.id] == null)) { toast("Connect first (need every setting)"); return; }
@@ -891,7 +886,7 @@ $("#kg-save").onclick = () => {
 };
 $("#kg-load").onclick = () => {
   const kg = store.get("known", {})[ST.maze];
-  if (!kg) { toast("Nothing saved for this maze"); return; }
+  if (!kg) { toast("Nothing saved yet"); return; }
   if (!LIVE.char) { toast("Connect first"); return; }
   let n = 0;
   for (const [id, v] of Object.entries(kg.v)) if (ST.set[id] !== v) { setValue(+id, v); n++; }
@@ -900,15 +895,13 @@ $("#kg-load").onclick = () => {
 
 /* ================= TEST ================= */
 function renderMaze() {
-  $("#mazechip").textContent = ST.maze ? "SCHOOL MAZE" : "HOME MAZE";
-  $$(".mzname").forEach(e => e.textContent = ST.maze ? "the SCHOOL" : "the HOME");
   ladder = store.get("ladder" + ST.maze, {}); renderLadder();
   kgShow();
 }
 $$("[data-teach]").forEach(b => b.onclick = () => { if (send("o" + b.dataset.teach)) toast("Reading…"); });
 $$("[data-turn]").forEach(b => b.onclick = () => send(b.dataset.turn));
 
-/* ---------- the ladder (one for each maze) ---------- */
+/* ---------- the ladder ---------- */
 const STEP_NAMES = ["MOTORS", "SPEED", "STRAIGHT", "TURNS", "BRAKES", "CORRIDOR", "STEP RUN", "FULL RUN"];
 let ladder = {};                            // step -> "pass" / "fail"
 function mark(step, ok, why) {
@@ -1143,7 +1136,7 @@ $("#motor-apply").onclick = () => {
   $("#motor-fix").hidden = true; toast("Applied: now do the SPEED TEST");
 };
 $("#simreset").onclick = () => {
-  if (!confirm("Put back the simulation tuning for " + (ST.maze ? "SCHOOL" : "HOME") + "? (Measured numbers and colours stay.)")) return;
+  if (!confirm("Put back the simulation tuning? (Measured numbers and colours stay.)")) return;
   send("u0");
 };
 
@@ -1206,8 +1199,7 @@ function stopHold() { clearInterval(holdTimer); holdTimer = null; $$("[data-key]
 /* ================= RUN ================= */
 $("#go").onclick = () => {
   if (!LIVE.char) { toast("Connect first"); return; }
-  useMaze(tabMaze);
-  setTimeout(() => { if (send("g")) startGraphFor("run"); }, tabMaze === ST.maze ? 0 : 800);
+  if (send("g")) startGraphFor("run");
 };
 $("#x").onclick = () => send("x");
 $("#stopall").onclick = () => { stopHold(); send("x"); };
@@ -1259,29 +1251,20 @@ function gotReport(p) {
 }
 function renderRuns() {
   const runs = store.get("runs", []);
-  $("#runs").innerHTML = runs.map(r => `<div>${new Date(r.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}  ${r.maze ? "SCHOOL" : "HOME"}  ${esc(r.result)}  ${r.secs.toFixed(1)}s  ${r.cells} stops  ${r.shortcut ? "shortcut" : "explore"}  speed ${r.speed ?? "?"}</div>`).join("");
+  $("#runs").innerHTML = runs.map(r => `<div>${new Date(r.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}  ${esc(r.result)}  ${r.secs.toFixed(1)}s  ${r.cells} stops  ${r.shortcut ? "shortcut" : "explore"}  speed ${r.speed ?? "?"}</div>`).join("");
 }
 
 /* ================= tabs ================= */
-// HOME / SCHOOL tabs: the robot keeps a full set of settings, colours and route for
-// each maze. Opening a tab for the other maze switches the robot to it (n0 / n1).
-let tab = "run", tabMaze = 0;
-function useMaze(m) {
-  if (m == null || m === ST.maze || !LIVE.char) return;
-  send("n" + m);
-  toast("Robot switched to the " + (m ? "SCHOOL" : "HOME") + " maze");
-}
+let tab = "run";
 $$("nav button").forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
   $$("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
   $$(".page").forEach(pg => pg.hidden = pg.id !== "p-" + tab);
-  if (b.dataset.maze != null) { tabMaze = +b.dataset.maze; useMaze(tabMaze); }
-  $$(".tabtitle").forEach(h => h.textContent = (tabMaze ? "SCHOOL" : "HOME") + (h.closest("#p-run") ? " RUN" : " · TEST LADDER"));
   drawAll();   // a hidden canvas has no width, so redraw once it shows
 });
 $("#connect").onclick = connect;
 
-$$(".tabtitle").forEach(h => h.textContent = h.closest("#p-run") ? "HOME RUN" : "HOME · TEST LADDER");
+$$(".tabtitle").forEach(h => h.textContent = h.closest("#p-run") ? "RUN" : "TEST LADDER");
 buildTune(); renderChanges(); renderMaze(); renderStep(); renderRuns(); renderRoute();
 </script>
 </body>
