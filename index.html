@@ -500,7 +500,7 @@ const DEFS = [
     dn: "Smoother, but it curves more.",
     when: "the STRAIGHT TEST curves (up), or it wiggles fast left-right (down)." },
 
-  { g: "SPEED (mm/s)", id: 1, n: "SPEED", min: 40, max: 400, step: 5,
+  { g: "SPEED (mm/s)", id: 1, n: "SPEED", min: 40, max: 600, step: 5,
     what: "Top speed down a corridor, in mm per second. It slows to CRAWL by itself as a wall ahead gets close.",
     up: "Faster runs, but harder stops.",
     dn: "Slower and steadier.",
@@ -510,7 +510,7 @@ const DEFS = [
     up: "Gets there quicker, stops a little harder.",
     dn: "Gentler, more exact stops.",
     when: "the SPEED TEST at CRAWL fails (up), or the BRAKE TEST stops are off (down)." },
-  { g: "SPEED (mm/s)", id: 3, n: "FAST", min: 40, max: 400, step: 5,
+  { g: "SPEED (mm/s)", id: 3, n: "FAST", min: 40, max: 600, step: 5,
     what: "Top speed whenever it already knows the way: the trip home from red, and the whole second run.",
     up: "Faster way home and second run.", dn: "Safer.",
     when: "ONE CORRIDOR passes AT FAST (TEST page). Raise it 10 at a time." },
