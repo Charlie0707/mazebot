@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MazeBot v16</title>
+<title>MazeBot v17</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* MazeBot v16 app: talks to sketch v16 (v16: ONE maze only, the 9 in cardboard maze: no HOME/SCHOOL tabs, no n0/n1. v15: LIVE numbers hold still unless they move 0.5 cm, OPENING TEST removed (the run report measures it), STUCK backs off and carries on. v13: OPEN EARLY setting 30, OPENING TEST + AUTO-TUNE, opening miss in the run report, easier BRAKE pass. v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
+/* MazeBot v17 app: talks to sketch v17 (v17: LOCK BRAKES: both wheels lock at once and hold, no backward push; BRAKE ms, BRAKE POWER, TURN BRAKE ms sliders gone; setting 28 is now SLIDE cm; BRAKE TEST shows wheel gap + slide mm. v16: ONE maze only, the 9 in cardboard maze: no HOME/SCHOOL tabs, no n0/n1. v15: LIVE numbers hold still unless they move 0.5 cm, OPENING TEST removed (the run report measures it), STUCK backs off and carries on. v13: OPEN EARLY setting 30, OPENING TEST + AUTO-TUNE, opening miss in the run report, easier BRAKE pass. v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
    Same colours as the robot: orange deck, black base, green / red maze pads. */
 :root {
   --bg: #0b0d10; --panel: #13161b; --panel-2: #191d23; --line: #262b33;
@@ -145,7 +145,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 <body>
 
 <header>
-  <div class="brand">MAZE<b>BOT</b> v16</div>
+  <div class="brand">MAZE<b>BOT</b> v17</div>
   <span class="chip" id="link">NOT CONNECTED</span>
   <span class="chip" id="batt">-- V</span>
   <span class="chip" id="mazechip">9 in MAZE</span>
@@ -323,10 +323,12 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 
   <div class="card step" data-step="4">
     <h2>4 · BRAKES <span class="stat" id="st-4"></span></h2>
-    <div class="note"><b>Face a wall 40 cm or more away, in a straight corridor.</b> 4 stops: SPEED, FAST, SPEED, FAST. Each time it brakes,
-      measures, fixes the gap to STOP cm, then backs up to where it started.
-      <b>PASS: every brake lands within 1 cm of STOP cm, and every fix ends within 0.5 cm in 0-1 moves.</b>
-      <br><b>AUTO-TUNE</b> repeats the test (up to 5 rounds) and moves BRAKE EARLY by the average miss until it lands on STOP cm.</div>
+    <div class="note"><b>Face a wall 40 cm or more away, in a straight corridor.</b> 4 stops: SPEED, FAST, SPEED, FAST.
+      How it stops: it <b>locks both wheels at the same moment</b> and holds them locked until neither moves (no pushing backward).
+      It still slides a little, so it locks <b>SLIDE cm</b> early. If one wheel slid further than the other, it nudges the other wheel
+      to straighten up. Then it measures, fixes the gap to STOP cm, and backs up to where it started.
+      <b>PASS: every stop lands within 1 cm of STOP cm, every fix ends within 0.5 cm in 0-1 moves, and the wheels slide evenly (3 pulses or less apart).</b>
+      <br><b>AUTO-TUNE</b> repeats the test (up to 5 rounds) and moves SLIDE cm by the average miss until it lands on STOP cm.</div>
     <div class="row">
       <button class="btn org" id="t-brake">BRAKE TEST</button>
       <button class="btn org" id="t-brake-tune">AUTO-TUNE BRAKES</button>
@@ -538,27 +540,14 @@ const DEFS = [
     up: "Gets to the right speed sooner.", dn: "Less overshoot.",
     when: "the SPEED TEST average stays under the speed asked (up)." },
 
-  { g: "ABS BRAKES", id: 23, n: "BRAKE POWER", min: 0, max: 255, step: 5,
-    what: "How hard it pushes backward to stop. ABS: it only pushes until the wheels stop, then holds them.",
-    up: "Shorter stop. Too much = it skids and twists.",
-    dn: "Softer, longer stop.",
-    when: "the BRAKE TEST stops long before the fix (up), or it twists when it stops (down)." },
-  { g: "ABS BRAKES", id: 28, n: "BRAKE EARLY cm", min: 0, max: 3, step: 0.05,
-    what: "It starts braking this many cm BEFORE STOP cm, because it slides the rest. AUTO-TUNE BRAKES (TEST page) sets it for you.",
-    up: "Brakes sooner: stops further from the wall.", dn: "Brakes later: slides closer to the wall.",
-    when: "the BRAKE TEST says it brakes past STOP (up) or short of it (down). Or just run AUTO-TUNE BRAKES." },
-  { g: "ABS BRAKES", id: 29, n: "FIX AMOUNT %", min: 50, max: 100, step: 5,
+  { g: "BRAKES", id: 28, n: "SLIDE cm", min: 0, max: 3, step: 0.05,
+    what: "It locks both wheels at once, then slides about this far. So it locks this many cm BEFORE STOP cm. AUTO-TUNE BRAKES (TEST page) sets it for you.",
+    up: "Locks sooner: stops further from the wall.", dn: "Locks later: slides closer to the wall.",
+    when: "the BRAKE TEST says it stops past STOP (up) or short of it (down). Or just run AUTO-TUNE BRAKES." },
+  { g: "BRAKES", id: 29, n: "FIX AMOUNT %", min: 50, max: 100, step: 5,
     what: "After braking, the STOP FIX creeps this % of the miss. Under 100 it sneaks up on the spot from one side, so it never goes back and forth.",
     up: "Gets closer in one move, but may pass the spot.", dn: "Never passes the spot, but may need a 2nd small move.",
     when: "the BRAKE TEST shows 2-3 fix moves going back AND forth (down), or always 2 moves the same way (up)." },
-  { g: "ABS BRAKES", id: 16, n: "BRAKE ms", min: 0, max: 400, step: 10,
-    what: "Never push backward longer than this (straight stops). ABS usually stops sooner.",
-    up: "More time to stop.", dn: "Less.",
-    when: "it still rolls after stopping (up)." },
-  { g: "ABS BRAKES", id: 24, n: "TURN BRAKE ms", min: 0, max: 400, step: 10,
-    what: "The same limit, at the end of a TURN.",
-    up: "Stops the spin sooner: less overshoot.", dn: "The spin coasts on a little.",
-    when: "TURN REPEAT shows turns going too far (up)." },
 
   { g: "TURNS", id: 13, n: "LEFT TURN", min: 50, max: 300, step: 1,
     what: "Encoder pulses for a LEFT 90. Turn around = two of these. If a turn misses by more than 2 pulses it turns back the difference.",
@@ -939,7 +928,7 @@ $$("[data-pid]").forEach(b => b.onclick = () => {
 });
 $$("[data-speed]").forEach(b => b.onclick = () => { if (send(b.dataset.speed)) $("#speed-note").textContent = "Driving 2.5 s…"; });
 $("#t-brake").onclick = () => { if (send("v")) { ST.brakes = []; ST.brakeTune = null; ST.brakeLog = []; $("#brake-note").textContent = "Braking test: 4 stops…"; } };
-// AUTO-TUNE BRAKES: rounds of 4 stops; after each round BRAKE EARLY -= the average miss,
+// AUTO-TUNE BRAKES: rounds of 4 stops; after each round SLIDE cm -= the average miss (stopped past = SLIDE up),
 // until the average is within 0.25 cm and every brake within 1 cm (or 5 rounds)
 $("#t-brake-tune").onclick = () => {
   if (ST.set[28] == null) { toast("Connect first"); return; }
@@ -952,16 +941,29 @@ $("#t-fullrun").onclick = () => { if (!LIVE.char) { toast("Connect first"); retu
 // ---- BRAKES: show the stops; after 4, judge them (and run the next AUTO-TUNE round) ----
 const signed = x => (x >= 0 ? "+" : "") + x.toFixed(2);
 const BRAKE_TOL = 1.0, FIXED_TOL = 0.5, SETTLE_TOL = 0.25;   // cm: brake PASS, fix PASS, AUTO-TUNE done
+const GAP_TOL = 3;                                            // pulses: the wheels slid evenly
+const avgOf = v => v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
+// row = [try, speed, cmAfterBraking, cmAfterFix, fixMoves, wheelGap, slideMm]  (gap/slide null from an old sketch)
+const num = x => (x == null || isNaN(x)) ? null : x;
+function brakeGaps(rows) { return rows.map(r => num(r[5])).filter(x => x != null); }
+function brakeSlides(rows) { return rows.map(r => num(r[6])).filter(x => x != null); }
 function showBrakes(extra) {
   const stop = ST.set[17] || 0;
   const col = ok => `style="color:var(--${ok ? "green" : "yellow"})"`;
-  const rows = (ST.brakes || []).map(([i, sp, b, a, mv]) => {
+  const all = ST.brakes || [];
+  const rows = all.map(([i, sp, b, a, mv, gap, slide]) => {
     const okB = b < 999 && Math.abs(b - stop) <= BRAKE_TOL, okA = a < 999 && Math.abs(a - stop) <= FIXED_TOL && mv <= 1;
-    return `${i} · ${sp} mm/s: braked <b ${col(okB)}>${b < 999 ? b.toFixed(2) + " (" + signed(b - stop) + ")" : "no echo"}</b>` +
-      ` → fixed <b ${col(okA)}>${a < 999 ? a.toFixed(2) + " (" + signed(a - stop) + ")" : "no echo"}</b> in ${mv} move${mv === 1 ? "" : "s"}`;
+    gap = num(gap); slide = num(slide);
+    return `${i} · ${sp} mm/s: stopped <b ${col(okB)}>${b < 999 ? b.toFixed(2) + " (" + signed(b - stop) + ")" : "no echo"}</b>` +
+      ` → fixed <b ${col(okA)}>${a < 999 ? a.toFixed(2) + " (" + signed(a - stop) + ")" : "no echo"}</b> in ${mv} move${mv === 1 ? "" : "s"}` +
+      (gap != null ? ` · wheels <b ${col(Math.abs(gap) <= GAP_TOL)}>${gap > 0 ? "+" : ""}${gap}</b> pulses` : "") +
+      (slide != null ? ` · slid ${slide.toFixed(0)} mm` : "");
   }).join("<br>");
+  const sl = avgOf(brakeSlides(all)), gp = avgOf(brakeGaps(all));
+  const sums = (sl != null ? `<br>Average slide <b>${sl.toFixed(0)} mm</b> (SLIDE cm ≈ ${(sl / 10).toFixed(2)})` : "") +
+    (gp != null ? ` · average wheel gap <b>${gp > 0 ? "+" : ""}${gp.toFixed(1)}</b> pulses` : "");
   const log = ST.brakeLog?.length ? ST.brakeLog.join("<br>") + "<br>" : "";
-  $("#brake-note").innerHTML = `STOP ${stop} cm · BRAKE EARLY ${ST.set[28] ?? "?"} cm · FIX AMOUNT ${ST.set[29] ?? "?"} %<br>${log}${rows}${extra}`;
+  $("#brake-note").innerHTML = `STOP ${stop} cm · SLIDE ${ST.set[28] ?? "?"} cm · FIX AMOUNT ${ST.set[29] ?? "?"} %<br>${log}${rows}${all.length ? sums : ""}${extra}`;
 }
 function brakeRoundDone() {
   const stop = ST.set[17] || 0, rows = ST.brakes || [], T = ST.brakeTune;
@@ -980,36 +982,46 @@ function brakeRoundDone() {
     ? "<br>The fix needed 2+ moves: lower <b>FIX AMOUNT</b> by 10 %."
     : "<br>A fix ended more than 0.5 cm off: check the front sonar points straight ahead.";
   const brakeTip = !got.length ? "No front echo: check the front sonar."
-    : mean < 0 ? `It brakes <b>${(-mean).toFixed(2)} cm past</b> STOP on average: raise <b>BRAKE EARLY</b> by that (or run AUTO-TUNE).`
-    : `It brakes <b>${mean.toFixed(2)} cm short</b> of STOP on average: lower <b>BRAKE EARLY</b> by that (or run AUTO-TUNE).`;
+    : mean < 0 ? `It stops <b>${(-mean).toFixed(2)} cm past</b> STOP on average: raise <b>SLIDE cm</b> by that (or run AUTO-TUNE).`
+    : `It stops <b>${mean.toFixed(2)} cm short</b> of STOP on average: lower <b>SLIDE cm</b> by that (or run AUTO-TUNE).`;
+  // wheels slid evenly? (average |gap| over the stops that report it; an old sketch reports none = not judged)
+  const gaps = brakeGaps(rows);
+  const gapAvg = gaps.length ? avgOf(gaps.map(Math.abs)) : 0;
+  const gapOk = gapAvg <= GAP_TOL;
+  const gapSide = avgOf(gaps) > 0 ? "LEFT" : "RIGHT";
+  const gapTip = gapOk ? "" : `<br>The ${gapSide} wheel slides about ${gapAvg.toFixed(1)} pulses further than the other: one wheel slides further.` +
+    ` It straightens itself, but check the weaker motor (spin it by hand, re-run the MOTOR TEST for START POWER).`;
   if (T) {
     const early = ST.set[28];
     ST.brakeLog = ST.brakeLog || [];
     if (T.round === 1) ST.brakeLog = [];
-    ST.brakeLog.push(`Round ${T.round}: BRAKE EARLY ${early} → average ${signed(mean)}, worst ${signed(worst)}`);
+    ST.brakeLog.push(`Round ${T.round}: SLIDE ${early} → average ${signed(mean)}, worst ${signed(worst)}`);
     const settled = brakeOk && Math.abs(mean) <= SETTLE_TOL;
     if (settled || T.round >= 5 || !got.length) {
       ST.brakeTune = null;
-      const stuckAt = (early >= 3 && mean < 0) ? " BRAKE EARLY is at its top (3 cm): raise <b>BRAKE POWER</b> by 10, then AUTO-TUNE again."
-        : (early <= 0 && mean > 0) ? " BRAKE EARLY is at 0 and it still stops short: lower <b>BRAKE POWER</b> by 10, then AUTO-TUNE again."
+      const stuckAt = (early >= 3 && mean < 0) ? " SLIDE cm is at its top (3 cm) and it still stops past: lower <b>CRAWL</b> by 10 (it slides less from a slower speed), then AUTO-TUNE again."
+        : (early <= 0 && mean > 0) ? " SLIDE cm is at 0 and it still stops short: lower <b>STOP cm</b> a little or check the front sonar, then AUTO-TUNE again."
         : " The stops vary too much: lower <b>CRAWL</b> by 10, then AUTO-TUNE again.";
-      mark(4, settled && fixOk);
+      mark(4, settled && fixOk && gapOk);
       showBrakes(settled
-        ? `<br><b style="color:var(--green)">TUNED:</b> BRAKE EARLY ${early} cm. Every brake within 1 cm.` +
-          (fixOk ? ` Every fix within 0.5 cm. <b style="color:var(--green)">PASS</b>` : fixTip)
-        : `<br><b style="color:var(--yellow)">Did not settle in 5 rounds.</b>${got.length ? stuckAt : " " + brakeTip}`);
+        ? `<br><b style="color:var(--green)">TUNED:</b> SLIDE ${early} cm. Every stop within 1 cm.` +
+          (fixOk ? ` Every fix within 0.5 cm.` : fixTip) + gapTip +
+          (fixOk && gapOk ? ` <b style="color:var(--green)">PASS</b>` : "")
+        : `<br><b style="color:var(--yellow)">Did not settle in 5 rounds.</b>${got.length ? stuckAt : " " + brakeTip}${gapTip}`);
       return;
     }
+    // stopped PAST stop (mean < 0) -> lock earlier -> SLIDE goes UP
     const next = Math.round(Math.min(3, Math.max(0, early - mean)) * 20) / 20;
     setValue(28, next);
     T.round++;
-    showBrakes(`<br>Next: BRAKE EARLY <b>${next}</b> cm. Round ${T.round} of 5 starts in 2 s…`);
+    showBrakes(`<br>Next: SLIDE <b>${next}</b> cm. Round ${T.round} of 5 starts in 2 s…`);
     setTimeout(() => { if (ST.brakeTune === T) { ST.brakes = []; send("v"); } }, 2000);
     return;
   }
-  mark(4, brakeOk && fixOk);
-  showBrakes(brakeOk && fixOk ? `<br><b style="color:var(--green)">PASS:</b> every brake within 1 cm, every fix within 0.5 cm.`
-    : "<br><b style='color:var(--yellow)'>Not yet.</b> " + (brakeOk ? "Brakes are good." : brakeTip) + fixTip);
+  const pass = brakeOk && fixOk && gapOk;
+  mark(4, pass);
+  showBrakes(pass ? `<br><b style="color:var(--green)">PASS:</b> every stop within 1 cm, every fix within 0.5 cm, wheels slide evenly.`
+    : "<br><b style='color:var(--yellow)'>Not yet.</b> " + (brakeOk ? "Stops are good." : brakeTip) + fixTip + gapTip);
 }
 
 // ---- OPENINGS: each stop says how many mm past the middle it WOULD have stopped (+ = past) ----
@@ -1099,11 +1111,13 @@ function gotResult(p) {
     const times = +p[5] || 1, worst = +p[6] || 0;
     const name = (times > 1 ? times + " x " : "") + ({ L: "LEFT", R: "RIGHT", B: "TURN AROUND" }[p[2]] || p[2]);
     $("#turn-note").innerHTML = `<b>${esc(name)} done</b> (wheels did ${+p[3]} and ${+p[4]} pulses). Worst miss before the turn fix: <b>${worst > 0 ? "+" : ""}${worst} pulses</b> (+ = too far).` +
-      (Math.abs(worst) > 6 ? " <b style='color:var(--yellow)'>Big miss:</b> lower TURN SPEED by 10, or raise TURN BRAKE ms." : "") +
+      (Math.abs(worst) > 6 ? " <b style='color:var(--yellow)'>Big miss:</b> lower TURN SPEED by 10." : "") +
       (times > 1 ? " It should face exactly the way it started: if it's off by X°, each turn is off by X/4 (− / + above)." : " Too far? <b>−</b>. Too short? <b>+</b>.");
   } else if (what === "BRAKE") {
-    // RESULT BRAKE try speed cmAfterBraking cmAfterFix fixMoves
-    ST.brakes = ST.brakes || []; ST.brakes.push(p.slice(2, 7).map(Number));
+    // RESULT BRAKE try speed cmAfterBraking cmAfterFix fixMoves wheelGap slideMm  (last two: sketch v17+)
+    const row = p.slice(2, 7).map(Number);
+    row.push(p.length > 7 ? Number(p[7]) : null, p.length > 8 ? Number(p[8]) : null);
+    ST.brakes = ST.brakes || []; ST.brakes.push(row);
     showBrakes("");
   } else if (what === "BRAKEEND") {
     brakeRoundDone();
