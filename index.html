@@ -217,7 +217,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       <button class="btn" data-preset="medium">MEDIUM</button>
       <button class="btn" data-preset="fast">FAST</button>
     </div>
-    <div class="note">Sets the 5 speeds at once (mm/s). Start on SLOW until it finishes the maze, then try MEDIUM.</div>
+    <div class="note">Sets the 5 speeds + BRAKE PULSE 40 + TURN PULSE 4 at once. MEDIUM (300 / 350) = the simulation's pick and what sketch 23 loads the first time. SLOW if the BRAKE TEST won't pass (weak motors), FAST only once MEDIUM passes everything.</div>
     <h2>SIM TUNING</h2>
     <div class="row"><button class="btn" id="simreset">BACK TO SIM TUNING</button></div>
     <div class="note">Puts back every tuning number the simulation picked for the maze. Keeps the measured ones (turns, wheel, STOP, OPEN, ADVANCE, SIDE, CELL, START POWER, SPEED FF) and the colours.</div>
@@ -499,19 +499,19 @@ const DEFS = [
     when: "the STRAIGHT TEST curves (up), or it wiggles fast left-right (down)." },
 
   { g: "SPEED (mm/s)", id: 1, n: "SPEED", min: 40, max: 600, step: 5,
-    what: "Top speed down a corridor, in mm per second. It slows to CRAWL by itself as a wall ahead gets close.",
+    what: "Top speed down a corridor, in mm per second. It holds this speed right up to the brake (no slowing down). Sim best: 300 (the fastest it still stops in the same spot every time).",
     up: "Faster runs, but harder stops.",
     dn: "Slower and steadier.",
-    when: "the robot finishes the maze every time: raise it 10 at a time." },
+    when: "the robot finishes the maze every time AND the BRAKE TEST passes: raise it 25 at a time." },
   { g: "SPEED (mm/s)", id: 2, n: "CRAWL", min: 20, max: 150, step: 5,
-    what: "Slowest speed: starting off, the last bit before a wall, and rolling into an opening. The speed loop keeps it turning, so it can be low.",
+    what: "Slowest speed: the first 5 cm when it starts off, and small creep moves. A brake only kicks if a wheel is going over 2 x CRAWL. Sim pick: 70.",
     up: "Gets there quicker, stops a little harder.",
     dn: "Gentler, more exact stops.",
-    when: "the SPEED TEST at CRAWL fails (up), or the BRAKE TEST stops are off (down)." },
+    when: "the SPEED TEST at CRAWL fails (up), or starting off jerks (down)." },
   { g: "SPEED (mm/s)", id: 3, n: "FAST", min: 40, max: 600, step: 5,
-    what: "Top speed whenever it already knows the way: the trip home from red, and the whole second run.",
+    what: "Top speed whenever it already knows the way: the trip home from red, and the whole second run. Its stops brake earlier by (FAST / SPEED) squared. Sim best: 350.",
     up: "Faster way home and second run.", dn: "Safer.",
-    when: "ONE CORRIDOR passes AT FAST (TEST page). Raise it 10 at a time." },
+    when: "the BRAKE TEST FAST stops land within 1 cm (raise 25), or they miss and the SPEED ones don't (set FAST = SPEED)." },
   { g: "SPEED (mm/s)", id: 4, n: "TURN SPEED", min: 40, max: 300, step: 5,
     what: "Each wheel's speed for the first two thirds of a turn.",
     up: "Quicker turns, but it coasts past the angle more.",
@@ -554,7 +554,7 @@ const DEFS = [
     when: "the BRAKE TEST shows 2-3 fix moves going back AND forth (down), or always 2 moves the same way (up)." },
 
   { g: "TURNS", id: 13, n: "LEFT TURN", min: 50, max: 300, step: 1,
-    what: "Encoder pulses for a LEFT 90. Turn around = two of these. If a turn misses by more than 2 pulses it turns back the difference.",
+    what: "Encoder pulses for a LEFT 90. Turn around = just two of these. No fix after a turn: this number IS the turn.",
     up: "Turns further.", dn: "Turns less.",
     when: "the left turns land short or long (TEST page has − / + for this)." },
   { g: "TURNS", id: 15, n: "RIGHT TURN", min: 50, max: 300, step: 1,
@@ -563,7 +563,7 @@ const DEFS = [
     when: "the right turns land short or long." },
 
   { g: "WALLS", id: 17, n: "STOP cm", min: 2, max: 30, step: 0.1,
-    what: "It stops when a wall ahead is this close. Then it measures again and creeps forward or back until it is exactly this far.",
+    what: "It stops when a wall ahead is this close. No creeping after: it learns how far it slides and brakes that much early, so it settles in by the 3rd stop. Sim: 5.4.",
     up: "Stops further from the wall.", dn: "Stops closer to it.",
     when: "it touches front walls (up) or stops too far back to see the side openings (down)." },
   { g: "WALLS", id: 18, n: "OPEN cm", min: 5, max: 60, step: 0.5,
@@ -572,7 +572,7 @@ const DEFS = [
     dn: "Calls openings sooner. Too low = it sees openings that aren't there when it wobbles.",
     when: "it stops in the middle of a corridor for no reason (up) or drives past real openings (down)." },
   { g: "WALLS", id: 14, n: "ADVANCE mm", min: 0, max: 300, step: 1,
-    what: "When a side opens up, it rolls this far more (then fixes any roll-over), so it turns in the middle of the opening.",
+    what: "When a side opens up, it rolls this far more (braking early by its learned slide), so it turns in the middle of the opening. Only creeps back if it ends 1.5 cm+ off.",
     up: "Turns later (further into the opening).", dn: "Turns sooner.",
     when: "after turning into an opening it scrapes the near corner (up) or the far wall (down)." },
   { g: "WALLS", id: 30, n: "OPEN EARLY mm", min: -30, max: 60, step: 1,
@@ -598,9 +598,9 @@ const DEFS = [
     when: "you change the motors." },
 ];
 const PRESETS = {
-  slow:   { 1: 110, 2: 60, 3: 150, 4: 80,  5: 45 },   // the sim picked about MEDIUM
-  medium: { 1: 140, 2: 75, 3: 200, 4: 100, 5: 55 },
-  fast:   { 1: 180, 2: 85, 3: 250, 4: 130, 5: 65 },
+  slow:   { 1: 250, 2: 70, 3: 300, 4: 90, 5: 40, 23: 40, 24: 4 },   // v23 sims: MEDIUM = the pick
+  medium: { 1: 300, 2: 70, 3: 350, 4: 90, 5: 40, 23: 40, 24: 4 },
+  fast:   { 1: 350, 2: 70, 3: 400, 4: 90, 5: 40, 23: 40, 24: 4 },
 };
 // "T n [x]" from the robot -> words
 const LETTER = { L: "LEFT", S: "STRAIGHT", R: "RIGHT", B: "TURN AROUND" };
