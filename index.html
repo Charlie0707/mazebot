@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MazeBot v22</title>
+<title>MazeBot v23</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* MazeBot v22 app: talks to sketch v22 (v22: wall stops have NO fix move (learned lead), no straighten nudge, TURN CRAWL 40 / TURN PULSE 4; BRAKE TEST rows then show the same cm twice and 0 moves). v20: PULSE BRAKES: BRAKE PULSE ms (23) = one full-power backward pulse at a stop, TURN PULSE ms (24) = same at the end of a turn, then lock; SLOW BRAKE and BRAKE POWER gone; v19: SLOW ZONE cm (16) + SLOW BRAKE (24): brakes while slowing down for fast runs; v18: FREEZE BRAKES: at the stop point each wheel is pushed back at BRAKE POWER (23, fixed, you set it) until it stops, then held; turns too; no early braking, SLIDE cm (28) and AUTO-TUNE BRAKES gone; BRAKE TEST field 9 = mm moved after the freeze. v17: LOCK BRAKES: both wheels lock at once and hold, no backward push; BRAKE ms, BRAKE POWER, TURN BRAKE ms sliders gone; setting 28 is now SLIDE cm; BRAKE TEST shows wheel gap + slide mm. v16: ONE maze only, the 9 in cardboard maze: no HOME/SCHOOL tabs, no n0/n1. v15: LIVE numbers hold still unless they move 0.5 cm, OPENING TEST removed (the run report measures it), STUCK backs off and carries on. v13: OPEN EARLY setting 30, OPENING TEST + AUTO-TUNE, opening miss in the run report, easier BRAKE pass. v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
+/* MazeBot v23 app: talks to sketch v23 (v23: one simple brake, no SLOW ZONE / ZONE BRAKE sliders, BRAKE TEST slide is info only;v22: wall stops have NO fix move (learned lead), no straighten nudge, TURN CRAWL 40 / TURN PULSE 4; BRAKE TEST rows then show the same cm twice and 0 moves). v20: PULSE BRAKES: BRAKE PULSE ms (23) = one full-power backward pulse at a stop, TURN PULSE ms (24) = same at the end of a turn, then lock; SLOW BRAKE and BRAKE POWER gone; v19: SLOW ZONE cm (16) + SLOW BRAKE (24): brakes while slowing down for fast runs; v18: FREEZE BRAKES: at the stop point each wheel is pushed back at BRAKE POWER (23, fixed, you set it) until it stops, then held; turns too; no early braking, SLIDE cm (28) and AUTO-TUNE BRAKES gone; BRAKE TEST field 9 = mm moved after the freeze. v17: LOCK BRAKES: both wheels lock at once and hold, no backward push; BRAKE ms, BRAKE POWER, TURN BRAKE ms sliders gone; setting 28 is now SLIDE cm; BRAKE TEST shows wheel gap + slide mm. v16: ONE maze only, the 9 in cardboard maze: no HOME/SCHOOL tabs, no n0/n1. v15: LIVE numbers hold still unless they move 0.5 cm, OPENING TEST removed (the run report measures it), STUCK backs off and carries on. v13: OPEN EARLY setting 30, OPENING TEST + AUTO-TUNE, opening miss in the run report, easier BRAKE pass. v12: BRAKE EARLY + FIX AMOUNT settings, 4-stop BRAKE TEST at SPEED/FAST, AUTO-TUNE BRAKES; speeds in mm/s with a speed loop per wheel, ABS brakes, stop fix, turn fix, short T codes, a full settings set per maze). Tabs: HOME/SCHOOL RUN, TUNE, TEST (a ladder 0-7), plus DRIVE and LIVE.
    Same colours as the robot: orange deck, black base, green / red maze pads. */
 :root {
   --bg: #0b0d10; --panel: #13161b; --panel-2: #191d23; --line: #262b33;
@@ -145,7 +145,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 <body>
 
 <header>
-  <div class="brand">MAZE<b>BOT</b> v22</div>
+  <div class="brand">MAZE<b>BOT</b> v23</div>
   <span class="chip" id="link">NOT CONNECTED</span>
   <span class="chip" id="batt">-- V</span>
   <span class="chip" id="mazechip">9 in MAZE</span>
@@ -315,7 +315,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <div class="set mini" data-mirror="24"></div>
     <div class="note" id="turn-note">Line it up with a tile edge and press LEFT. Too far? <b>−</b>. Too short? <b>+</b>. Same for RIGHT.
       Each tap = 1 pulse. Then <b>TURN REPEAT</b>: small errors add up 4 times, so it shows them. It also tells you the worst miss
-      before the turn fix corrected it. <b>PASS: after 4 lefts and 4 rights it faces the same way it started.</b></div>
+      it landed by. <b>PASS: after 4 lefts and 4 rights it faces the same way it started.</b></div>
     <div class="row">
       <button class="btn" data-pass="3">SQUARE</button>
       <button class="btn" data-fail="3">NOT SQUARE</button>
@@ -325,18 +325,16 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   <div class="card step" data-step="4">
     <h2>4 · BRAKES <span class="stat" id="st-4"></span></h2>
     <div class="note"><b>Face a wall 40 cm or more away, in a straight corridor.</b> 4 stops: SPEED, FAST, SPEED, FAST.
-      How it stops: <b>SLOW ZONE</b> cm before the stop it slows down, so it gets there at CRAWL. At the stop point
-      both wheels get one short full-power backward kick, <b>BRAKE PULSE</b> ms long, then they lock.
-      Then it measures, fixes the gap to STOP cm, and backs up to where it started.
-      "Moved" = how far it went after the stop point (should be close to 0).
-      <b>PASS: every stop lands within 1 cm of STOP cm, every fix ends within 0.5 cm in 0-1 moves, the wheels stop evenly
-      (3 pulses or less apart) and it moves 10 mm or less after the stop point.</b></div>
+      How it stops: full speed right up to the brake, then both wheels get one full-power backward kick,
+      <b>BRAKE PULSE</b> ms long, then they lock. No slowing down, no fix moves. It learns how far it slides
+      and brakes that much early, so the first stop may be off and it settles by stop 3.
+      "Slid" = how far it went after the brake (just information: the learned lead takes care of it).
+      Tune: raise BRAKE PULSE 10 at a time from 30 until it stops rolling after the brake; if a wheel kicks back or it rocks, go back 10.
+      <b>PASS: every stop lands within 1 cm of STOP cm and the wheels stop evenly (3 pulses or less apart).</b></div>
     <div class="row">
       <button class="btn org" id="t-brake">BRAKE TEST</button>
     </div>
-    <div class="set mini" data-mirror="16"></div>
     <div class="set mini" data-mirror="23"></div>
-    <div class="set mini" data-mirror="29"></div>
     <div class="note" id="brake-note"></div>
   </div>
 
@@ -542,20 +540,12 @@ const DEFS = [
     up: "Gets to the right speed sooner.", dn: "Less overshoot.",
     when: "the SPEED TEST average stays under the speed asked (up)." },
 
-  { g: "BRAKES", id: 16, n: "SLOW ZONE cm", min: 5, max: 60, step: 1,
-    what: "Start slowing down this far before the stop. With ZONE BRAKE on, about 10 cm is enough even at SPEED 550 (sim). With ZONE BRAKE off it only coasts down: about 15 at 250, 25 at 350, 40 at 450, 50 at 550.",
-    up: "Starts slowing sooner: safer at high speed.", dn: "Less crawling: quicker runs.",
-    when: "it still slides past the stop with a big BRAKE PULSE (up), or it crawls a long way into every stop (down)." },
-  { g: "BRAKES", id: 28, n: "ZONE BRAKE (1 on, 0 off)", min: 0, max: 1, step: 1,
-    what: "1 = in the SLOW ZONE, a wheel still going fast (over 12 cm/s) and too fast gets short full-power pushes back, so it slows quickly. It never pushes a slow wheel, so it can't throw it backward. 0 = it only coasts down (needs a much bigger SLOW ZONE).",
-    up: "Slows down hard: short SLOW ZONE, fast runs.", dn: "Smooth coast-down: no stepped slowing.",
-    when: "the slow-down looks steppy or yanks to one side (0), or you want to go fast with a short SLOW ZONE (1)." },
   { g: "BRAKES", id: 23, n: "BRAKE PULSE ms", min: 0, max: 150, step: 1,
-    what: "At a stop, each wheel gets a full-power backward pulse this long (for a stop from CRAWL; faster wheels get a longer pulse, slower ones shorter). Then it locks. Slides past = raise it. Rocks back = lower it.",
+    what: "At a stop, BOTH wheels get the same full-power backward kick this long, then they lock. Same every stop (no scaling). Sim best: 40 at SPEED 300 (30-45 strong motors, 70-90 weak). Still rolls after the brake = raise it. A wheel kicks back / it rocks = lower it.",
     up: "Stops shorter.", dn: "Gentler: no rocking back.",
-    when: "the BRAKE TEST says it moves too far after the stop (up) or ends short of STOP because it rocked back (down)." },
+    when: "it keeps rolling after the brake (up 10) or a wheel kicks back / it rocks (down 10)." },
   { g: "BRAKES", id: 24, n: "TURN PULSE ms", min: 0, max: 150, step: 1,
-    what: "At the end of a turn, each wheel gets a full-power backward pulse this long (sized for TURN CRAWL), then it locks. The turn sim's best: 4. Over 6 can throw a wheel backward (jitter). Turn goes too far = raise it. Turn wobbles back / jerks = lower it.",
+    what: "At the end of a turn, both wheels get the same full-power backward kick this long, then they lock. Sim best: 4 (with TURN CRAWL 40). 8 or more starts miscounting turns. Turn goes too far = raise it. Turn wobbles back / jerks = lower it.",
     up: "Turns stop sooner.", dn: "No wobble back at the end of a turn.",
     when: "the TURN TEST says it goes too far (up) or it wobbles back / jerks at the end (down)." },
   { g: "BRAKES", id: 29, n: "FIX AMOUNT %", min: 50, max: 100, step: 5,
@@ -970,12 +960,12 @@ function showBrakes(extra) {
     return `${i} · ${sp} mm/s: stopped <b ${col(okB)}>${b < 999 ? b.toFixed(2) + " (" + signed(b - stop) + ")" : "no echo"}</b>` +
       (mv === 0 && a === b ? "" : ` → fixed <b ${col(okA)}>${a < 999 ? a.toFixed(2) + " (" + signed(a - stop) + ")" : "no echo"}</b> in ${mv} move${mv === 1 ? "" : "s"}`) +
       (gap != null ? ` · wheels <b ${col(Math.abs(gap) <= GAP_TOL)}>${gap > 0 ? "+" : ""}${gap}</b> pulses` : "") +
-      (moved != null ? ` · moved <b ${col(Math.abs(moved) <= MOVED_TOL)}>${moved.toFixed(0)} mm</b> after stop` : "");
+      (moved != null ? ` · slid ${moved.toFixed(0)} mm` : "");
   }).join("<br>");
   const mvd = avgOf(brakeMoved(all)), gp = avgOf(brakeGaps(all));
-  const sums = (mvd != null ? `<br>Average moved after the stop point <b>${mvd.toFixed(0)} mm</b>` : "") +
+  const sums = (mvd != null ? `<br>Average slide after the brake <b>${mvd.toFixed(0)} mm</b>` : "") +
     (gp != null ? ` · average wheel gap <b>${gp > 0 ? "+" : ""}${gp.toFixed(1)}</b> pulses` : "");
-  $("#brake-note").innerHTML = `STOP ${stop} cm · SLOW ZONE ${ST.set[16] ?? "?"} cm · BRAKE PULSE ${ST.set[23] ?? "?"} ms · FIX AMOUNT ${ST.set[29] ?? "?"} %<br>${rows}${all.length ? sums : ""}${extra}`;
+  $("#brake-note").innerHTML = `STOP ${stop} cm · BRAKE PULSE ${ST.set[23] ?? "?"} ms<br>${rows}${all.length ? sums : ""}${extra}`;
 }
 function brakeRoundDone() {
   const stop = ST.set[17] || 0, rows = ST.brakes || [];
@@ -991,18 +981,15 @@ function brakeRoundDone() {
   const fixTip = fixOk ? "" : rows.some(r => r[4] >= 2)
     ? "<br>The fix needed 2+ moves: lower <b>FIX AMOUNT</b> by 10 %."
     : "<br>A fix ended more than 0.5 cm off: check the front sonar points straight ahead.";
-  // moved after the stop point: too far = brakes too soft
-  const moved = brakeMoved(rows);
-  const movedAvg = moved.length ? avgOf(moved.map(Math.abs)) : 0;
-  const movedOk = movedAvg <= MOVED_TOL;
-  // too soft: a longer BRAKE PULSE first; once it's long (120+ ms), it's arriving too fast: slow down sooner
-  const softFix = (ST.set[23] ?? 0) < 120 ? "raise <b>BRAKE PULSE</b> by 3"
-    : "raise <b>SLOW ZONE</b> by 5 (it's arriving too fast)";
+  // (23: the slide is just information: the learned lead brakes that much early)
+  const movedOk = true, movedTip = "";
+  // stops 3-4 have the lead learned: if the FAST ones are off and the SPEED ones aren't, say so
+  const offFast = rows.filter(r => r[1] != rows[0][1] && r[2] < 999 && Math.abs(r[2] - stop) > BRAKE_TOL).length;
+  const offSlow = rows.filter(r => r[1] == rows[0][1] && r[2] < 999 && Math.abs(r[2] - stop) > BRAKE_TOL).length;
   const brakeTip = !got.length ? "No front echo: check the front sonar."
-    : !movedOk ? `It moves about <b>${movedAvg.toFixed(0)} mm</b> after the stop point: ${softFix}.`
-    : mean > 0 ? `It ends <b>${mean.toFixed(2)} cm short</b> of STOP (it rocked back): lower <b>BRAKE PULSE</b> by 3.`
-    : `It ends <b>${(-mean).toFixed(2)} cm past</b> STOP: ${softFix}.`;
-  const movedTip = (movedOk || !brakeOk) ? "" : `<br>It moves about ${movedAvg.toFixed(0)} mm after the stop point: ${softFix}.`;
+    : offFast && !offSlow ? "The SPEED stops are good but FAST ones are off: set <b>FAST</b> = SPEED."
+    : mean > 0 ? `It ends <b>${mean.toFixed(2)} cm short</b> of STOP on average: if it rocked back or a wheel kicked, lower <b>BRAKE PULSE</b> by 10. Otherwise run it again (it's still learning).`
+    : `It ends <b>${(-mean).toFixed(2)} cm past</b> STOP on average: if it keeps rolling after the brake, raise <b>BRAKE PULSE</b> by 10. Otherwise run it again (it's still learning).`;
   // wheels stopped evenly? (average |gap|; an old sketch reports none = not judged)
   const gaps = brakeGaps(rows);
   const gapAvg = gaps.length ? avgOf(gaps.map(Math.abs)) : 0;
@@ -1012,7 +999,7 @@ function brakeRoundDone() {
     ` The next corridor straightens it, but check the weaker motor (spin it by hand, re-run the MOTOR TEST for START POWER).`;
   const pass = brakeOk && fixOk && gapOk && movedOk;
   mark(4, pass);
-  showBrakes(pass ? `<br><b style="color:var(--green)">PASS:</b> every stop within 1 cm${noFix ? " with no fix move" : ", every fix within 0.5 cm"}, wheels even, stopped within 10 mm.`
+  showBrakes(pass ? `<br><b style="color:var(--green)">PASS:</b> every stop within 1 cm${noFix ? " with no fix move" : ", every fix within 0.5 cm"}, wheels even.`
     : "<br><b style='color:var(--yellow)'>Not yet.</b> " + (brakeOk ? "Stops are good." : brakeTip) + movedTip + fixTip + gapTip);
 }
 
@@ -1102,7 +1089,7 @@ function gotResult(p) {
     // RESULT TURN letter leftPulses rightPulses times worst
     const times = +p[5] || 1, worst = +p[6] || 0;
     const name = (times > 1 ? times + " x " : "") + ({ L: "LEFT", R: "RIGHT", B: "TURN AROUND" }[p[2]] || p[2]);
-    $("#turn-note").innerHTML = `<b>${esc(name)} done</b> (wheels did ${+p[3]} and ${+p[4]} pulses). Worst miss before the turn fix: <b>${worst > 0 ? "+" : ""}${worst} pulses</b> (+ = too far).` +
+    $("#turn-note").innerHTML = `<b>${esc(name)} done</b> (wheels did ${+p[3]} and ${+p[4]} pulses). Worst miss: <b>${worst > 0 ? "+" : ""}${worst} pulses</b> (+ = too far).` +
       (worst > 6 ? " <b style='color:var(--yellow)'>Goes too far:</b> raise <b>TURN PULSE</b> by 3 (or lower LEFT/RIGHT TURN)." : "") +
       (worst < -6 ? " <b style='color:var(--yellow)'>Ends short / wobbles back:</b> lower <b>TURN PULSE</b> by 3." : "") +
       (times > 1 ? " It should face exactly the way it started: if it's off by X°, each turn is off by X/4 (− / + above)." : " Too far? <b>−</b>. Too short? <b>+</b>.");
