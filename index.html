@@ -106,6 +106,7 @@ const SETTINGS = [
   {id:24,name:"TURN PULSE", unit:"ms", min:0,max:40,step:1, group:"TURNS", def:4, help:"Reverse push that ends a turn"},
   {id:23,name:"BRAKE PULSE", unit:"ms", min:0,max:150,step:5, group:"STOPS", def:40, help:"Reverse push that stops a drive"},
   {id:17,name:"STOP DISTANCE", unit:"cm", min:2,max:15,step:0.1, group:"STOPS", def:5.4, help:"Stops when the wall ahead is this close"},
+  {id:3, name:"PAUSE", unit:"ms", min:0,max:2000,step:50, group:"STOPS", def:250, help:"Wait after each stop and each turn"},
   {id:14,name:"ADVANCE", unit:"mm", min:0,max:250,step:5, group:"STOPS", def:100, help:"Past an opening, roll this far, then stop"},
   {id:18,name:"OPEN", unit:"cm", min:8,max:40,step:0.5, group:"WALLS", def:15, help:"Further than this counts as open"},
   {id:20,name:"SIDE GAP", unit:"cm", min:2,max:10,step:0.1, group:"WALLS", def:5.4, help:"Gap to each wall when centred"},
@@ -224,10 +225,10 @@ let FAKE = null;   // set by the pretend robot (?fake=1)
 if (new URLSearchParams(location.search).get("fake") !== "1") return;
 
 // Settings: id -> default (SPEC.md table). TUNE = the ids that "u0" resets.
-const DEF = {1:300, 2:70, 4:90, 5:40, 6:3.5, 7:0.1, 8:0, 9:2.5, 10:45, 11:37, 12:210,
+const DEF = {1:300, 2:70, 3:250, 4:90, 5:40, 6:3.5, 7:0.1, 8:0, 9:2.5, 10:45, 11:37, 12:210,
   13:130, 14:100, 15:130, 16:50, 17:5.4, 18:15, 20:5.4, 21:233, 22:14, 23:40, 24:4,
   25:0.27, 26:0.3, 27:6};
-const TUNE = [1, 2, 4, 5, 6, 7, 8, 9, 16, 22, 23, 24];
+const TUNE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 22, 23, 24];
 const S = { ...DEF };
 const COL = { F: [900, 800, 700], R: [1400, 500, 450], G: [500, 1100, 600] };   // floor, red, green
 
