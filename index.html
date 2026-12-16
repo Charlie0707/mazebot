@@ -109,10 +109,7 @@ const SETTINGS = [
   {id:3, name:"PAUSE", unit:"ms", min:0,max:2000,step:50, group:"STOPS", def:250, help:"Wait after each stop and each turn"},
   {id:14,name:"ADVANCE", unit:"mm", min:0,max:250,step:5, group:"STOPS", def:100, help:"Past an opening, roll this far, then stop"},
   {id:18,name:"OPEN", unit:"cm", min:8,max:40,step:0.5, group:"WALLS", def:15, help:"Further than this counts as open"},
-  {id:20,name:"SIDE GAP", unit:"cm", min:2,max:10,step:0.1, group:"WALLS", def:5.4, help:"Gap to each wall when centred"},
-  {id:19,name:"LEFT TRIM", unit:"cm", min:-3,max:3,step:0.1, group:"WALLS", def:0, help:"Added to the left sonar reading"},
-  {id:28,name:"RIGHT TRIM", unit:"cm", min:-3,max:3,step:0.1, group:"WALLS", def:0, help:"Added to the right sonar reading"},
-  {id:21,name:"CELL", unit:"mm", min:150,max:300,step:1, group:"WALLS", def:233, help:"Wall centre to wall centre"},
+  {id:20,name:"SIDE GAP", unit:"cm", min:2,max:10,step:0.1, group:"WALLS", def:5.4, help:"Gap to each wall when centred"},  {id:21,name:"CELL", unit:"mm", min:150,max:300,step:1, group:"WALLS", def:233, help:"Wall centre to wall centre"},
   {id:6, name:"Kp", unit:"", min:0,max:20,step:0.1, group:"CENTRING", def:3.5, help:"Push back to the middle"},
   {id:7, name:"Ki", unit:"", min:0,max:5,step:0.05, group:"CENTRING", def:0.1, help:"Slow steady correction"},
   {id:8, name:"Kd", unit:"", min:0,max:5,step:0.1, group:"CENTRING", def:0, help:"Calms the weave"},
@@ -305,6 +302,7 @@ FAKE = function (text) {
   else if (cmd === "e") { saved = ""; reply("SAVED -"); }
   else if (cmd === "m") reply("SAVED " + (saved || "-"));
   else if (/^[wasd]$/.test(cmd)) handKey();
+  else if (cmd === "c") { showU(19); showU(28); reply(`RESULT CENTRE ${rnd(4.7, 0.2)} ${rnd(4.7, 0.2)}`, 600); }
 };
 
 // The "L" line every 250 ms, with a little wobble.
@@ -837,6 +835,10 @@ showGood();
     <div class="stat"><div class="k">SPEED</div><div class="v drive-val"><span id="drive-speed">--</span><small>mm/s</small></div></div>
     <div class="stat"><div class="k">TURN SPEED</div><div class="v drive-val"><span id="drive-turn">--</span><small>mm/s</small></div></div>
   </div>
+  <div class="card" style="margin-top:10px">
+    <button class="btn" id="drive-centre" style="width:100%">CENTER</button>
+    <p class="muted" id="drive-centre-msg">Put the robot dead centre between two walls, then press CENTER.</p>
+  </div>
   <p class="muted">Speeds are read-only here. Change them on TUNE.</p>
   <p class="muted">Hold a button to drive, let go to stop. Keyboard: W A S D or arrow keys, Space = stop.</p>`;
 
@@ -860,6 +862,16 @@ showGood();
   window.addEventListener("blur", stopHold);
   window.addEventListener("pagehide", stopHold);
   document.addEventListener("visibilitychange", () => { if (document.hidden) stopHold(); });
+
+  document.getElementById("drive-centre").onclick = () => {
+    if (send("c")) setText("drive-centre-msg", "Centring...");
+  };
+  hook("RESULT", p => {
+    if (p[1] !== "CENTRE") return;
+    const t = p[2] === "FAIL" ? "Need a wall on both sides. Try again."
+      : `Done: both sides now read ${p[2]} cm.`;
+    setText("drive-centre-msg", t); toast(p[2] === "FAIL" ? "Centre failed" : "Centred");
+  });
 
   hook("tab", t => { if (t !== "drive") stopHold(); render(); });
   hook("connect", on => { if (!on) stopHold(); render(); });
