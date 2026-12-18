@@ -425,10 +425,10 @@ function startTick(){
   if (job.tries > 0 && going && ROBOT.live !== job.seen) { job = null; return; }   // it's running
   if (now < job.next) return;
   if (job.tries >= 3) { toast("Robot didn't start - see Messages"); job = null; return; }
-  job.seen = ROBOT.live; send("g"); job.tries++; job.next = now + 1500;
+  job.seen = ROBOT.live; send("g"); job.tries++; job.next = now + 3000;   // first start centres first (~2 s)
 }
 setInterval(startTick, 100);
-el("run-stop").onclick = () => send("x");
+el("run-stop").onclick = () => { job = null; send("x"); setTimeout(() => send("x"), 250); };   // STOP beats everything: kill any START retry
 el("run-show").onclick = () => send("m");
 el("run-new").onclick = () => { if (confirm("Forget the saved route? The robot will explore the maze again.")) send("e"); };
 
@@ -491,6 +491,7 @@ hook("DONE", (p) => {
   r.textContent = res;
   setText("run-resd", (+p[2]).toFixed(1) + " s, " + p[3] + " stops");
   runStart = null; ended = true; lastSec = +p[2];
+  if (res === "STOPPED") job = null;                      // a stop never gets restarted
 });
 
 hook("connect", on => {
