@@ -402,7 +402,32 @@ $("#tab-run").innerHTML = `
 <div class="run-feed" id="run-feed"></div>
 `;
 
-el("run-start").onclick = () => send("g");
+// START that always starts: if the robot is still in a run, stop it first. Then send g and
+// watch the LIVE state. No fresh "GOING TO RED" in 1.5 s and no refusal = send g again (3 tries).
+let job = null;
+el("run-start").onclick = () => {
+  if (!linked) { send("g"); return; }                     // shows "Not connected"
+  const s = (ROBOT.live || {}).state, busy = s === "R" || s === "G";
+  if (busy && !confirm("The robot is still in a run. Stop it and start a new one?")) return;
+  job = {stopFirst: busy, xTries: 0, tries: 0, next: 0, seen: null};
+  startTick();
+};
+function startTick(){
+  if (!job) return;
+  const now = performance.now(), L = ROBOT.live || {}, going = L.state === "R" || L.state === "G";
+  if (job.stopFirst) {                                    // wait until it reports WAITING
+    if (!going) { job.stopFirst = false; job.next = now + 300; return; }
+    if (now < job.next) return;
+    if (job.xTries >= 4) { toast("Robot won't stop - press STOP"); job = null; return; }
+    send("x"); job.xTries++; job.next = now + 800;
+    return;
+  }
+  if (job.tries > 0 && going && ROBOT.live !== job.seen) { job = null; return; }   // it's running
+  if (now < job.next) return;
+  if (job.tries >= 3) { toast("Robot didn't start - see Messages"); job = null; return; }
+  job.seen = ROBOT.live; send("g"); job.tries++; job.next = now + 1500;
+}
+setInterval(startTick, 100);
 el("run-stop").onclick = () => send("x");
 el("run-show").onclick = () => send("m");
 el("run-new").onclick = () => { if (confirm("Forget the saved route? The robot will explore the maze again.")) send("e"); };
@@ -453,6 +478,10 @@ hook("M", (p, ln) => {
   msgs.unshift(esc(ln.replace(/^M ?/, "")));
   if (msgs.length > 30) msgs.length = 30;
   el("run-feed").innerHTML = msgs.map(m => "<div>" + m + "</div>").join("");
+  if (job && !job.stopFirst && job.tries > 0) {           // the robot answered START
+    if (/battery|teach/i.test(ln)) { toast(ln.replace(/^M ?/, "")); job = null; }
+    else if (/exploring|following/i.test(ln)) job = null;
+  }
 });
 
 hook("DONE", (p) => {
@@ -466,7 +495,7 @@ hook("DONE", (p) => {
 
 hook("connect", on => {
   linked = on;
-  if (!on) { runStart = null; ended = false; lastSec = null; }
+  if (!on) { runStart = null; ended = false; lastSec = null; job = null; }
   paint(); tick();
 });
 
